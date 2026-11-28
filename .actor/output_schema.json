@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Deterministic Technical Verification Output",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Verification Telemetry & Output",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    }
+  }
+}
