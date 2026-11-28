@@ -3,6 +3,7 @@
 
 [![npm version](https://img.shields.io/npm/v/mcp-technical-verification.svg)](https://www.npmjs.com/package/mcp-technical-verification)
 [![npm downloads](https://img.shields.io/npm/dm/mcp-technical-verification.svg)](https://www.npmjs.com/package/mcp-technical-verification)
+[![PyPI version](https://img.shields.io/pypi/v/mcp-technical-verification.svg)](https://pypi.org/project/mcp-technical-verification/)
 [![GitHub Action](https://img.shields.io/badge/GitHub%20Action-CI%2FCD%20Gate-2088FF.svg?logo=githubactions&logoColor=white)](https://github.com/meanusarcanus/mcp-technical-verification)
 [![Apify Actor](https://img.shields.io/badge/Apify-Standby%20Actor-orange.svg)](https://apify.com/meanusarcanus/mcp-technical-verification)
 [![Model Context Protocol](https://img.shields.io/badge/MCP-Streamable%20HTTP-blue.svg)](https://modelcontextprotocol.io)
