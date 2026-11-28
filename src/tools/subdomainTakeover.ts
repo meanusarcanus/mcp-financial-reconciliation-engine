@@ -58,9 +58,7 @@ function cleanDomain(input: string): string {
   return domain.replace(/\.+$/, "");
 }
 
-export async function detectSubdomainTakeover(
-  input: SubdomainTakeoverInput
-): Promise<{
+export interface DetectSubdomainTakeoverResult {
   valid: boolean;
   errorCode?: string;
   reason?: string;
@@ -73,7 +71,11 @@ export async function detectSubdomainTakeover(
   danglingProof?: string | null;
   issues?: string[];
   recommendations?: string[];
-}> {
+}
+
+export async function detectSubdomainTakeover(
+  input: SubdomainTakeoverInput
+): Promise<DetectSubdomainTakeoverResult> {
   const rawDomain = input?.domain;
   if (!rawDomain || typeof rawDomain !== "string") {
     return {

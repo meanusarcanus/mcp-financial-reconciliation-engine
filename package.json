@@ -1,38 +1,68 @@
 {
   "name": "mcp-technical-verification",
   "version": "1.0.0",
-  "description": "Production-ready, stateless MCP server for autonomous AI agents providing deterministic technical verification (DNS/SPF/DMARC/DKIM, SSL/TLS inspection, webhook probing) with Apify Standby & Pay-Per-Event monetization",
-  "main": "dist/main.js",
+  "description": "Production-ready Model Context Protocol (MCP) server & TypeScript Client SDK providing deterministic technical verification (SPF/DMARC/MX DNS audits, live TLS inspection, HTTP webhooks, DNSBL spam checks, AI bot firewall, subdomain takeover) with Apify Standby & x402 Base USDC micropayments",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
   "type": "module",
+  "bin": {
+    "mcp-technical-verification": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "smithery.yaml"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meanusarcanus/mcp-technical-verification.git"
+  },
+  "bugs": {
+    "url": "https://github.com/meanusarcanus/mcp-technical-verification/issues"
+  },
+  "homepage": "https://github.com/meanusarcanus/mcp-technical-verification#readme",
   "scripts": {
     "build": "tsc",
     "start": "node dist/main.js",
     "dev": "tsx src/main.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepare": "npm run build"
   },
   "keywords": [
     "mcp",
     "model-context-protocol",
+    "mcp-server",
+    "sdk",
     "apify",
     "standby-actor",
-    "pay-per-event",
+    "x402",
+    "base-usdc",
     "dns-audit",
     "spf",
     "dmarc",
     "dkim",
     "ssl-inspection",
     "webhook-verification",
+    "dnsbl",
+    "spam-blacklist",
+    "ai-firewall",
+    "subdomain-takeover",
     "ai-agents"
   ],
-  "author": "Apify & AI Agent Community",
+  "author": "meanusarcanus",
   "license": "Apache-2.0",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.6.1",
     "apify": "^3.3.0",
     "express": "^4.21.2",
     "ipaddr.js": "^2.2.0",
-    "viem": "^2.58.8",
+    "viem": "^2.23.12",
     "zod": "^3.24.2"
   },
   "devDependencies": {
