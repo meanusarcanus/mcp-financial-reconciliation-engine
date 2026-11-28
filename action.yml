@@ -1,0 +1,81 @@
+name: "Deterministic Technical Verification CI/CD Gate"
+description: "Zero-latency, deterministic infrastructure, SSL certificate, DNS, and webhook verification for web deployments and autonomous AI agents"
+author: "meanusarcanus"
+branding:
+  icon: "check-circle"
+  color: "blue"
+
+inputs:
+  domain:
+    description: "Target domain or hostname to audit (e.g. 'example.com' or 'api.example.com')"
+    required: false
+  webhook-url:
+    description: "Optional specific webhook or API endpoint URL to probe"
+    required: false
+  min-score:
+    description: "Minimum acceptable infrastructure reliability score out of 100"
+    required: false
+    default: "70"
+  fail-on-error:
+    description: "Whether to fail the CI/CD job if the reliability score is below min-score or check fails"
+    required: false
+    default: "true"
+
+outputs:
+  reliability-score:
+    description: "Overall composite infrastructure reliability score (0-100)"
+    value: ${{ steps.verify.outputs.reliability-score }}
+  status:
+    description: "Overall health rating (EXCELLENT, GOOD, DEGRADED, CRITICAL)"
+    value: ${{ steps.verify.outputs.status }}
+  ssl-valid:
+    description: "Whether the TLS/SSL certificate is valid and unexpired ('true' or 'false')"
+    value: ${{ steps.verify.outputs.ssl-valid }}
+  webhook-reachable:
+    description: "Whether the webhook endpoint is reachable with status < 500 ('true' or 'false')"
+    value: ${{ steps.verify.outputs.webhook-reachable }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - name: Run Technical Verification Gate
+      id: verify
+      shell: bash
+      run: |
+        echo "::group::Running Deterministic Technical Verification Gate"
+        
+        # If running from within checked out repo, run local dist/cli.js, otherwise run npx
+        if [ -f "${{ github.action_path }}/dist/cli.js" ]; then
+          RUNNER="node ${{ github.action_path }}/dist/cli.js"
+        else
+          RUNNER="npx --yes mcp-technical-verification"
+        fi
+
+        WEBHOOK_FLAG=""
+        if [ -n "${{ inputs.webhook-url }}" ]; then
+          WEBHOOK_FLAG="--webhook ${{ inputs.webhook-url }}"
+        fi
+
+        FAIL_FLAG=""
+        if [ "${{ inputs.fail-on-error }}" = "false" ]; then
+          FAIL_FLAG="--no-fail"
+        fi
+
+        if [ -n "${{ inputs.domain }}" ]; then
+          $RUNNER verify "${{ inputs.domain }}" $WEBHOOK_FLAG --min-score "${{ inputs.min-score }}" $FAIL_FLAG
+          EXIT_CODE=$?
+        elif [ -n "${{ inputs.webhook-url }}" ]; then
+          $RUNNER webhook "${{ inputs.webhook-url }}"
+          EXIT_CODE=$?
+        else
+          echo "::error::Either 'domain' or 'webhook-url' input must be provided to mcp-technical-verification action."
+          exit 1
+        fi
+
+        echo "::endgroup::"
+        exit $EXIT_CODE

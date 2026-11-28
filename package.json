@@ -1,6 +1,6 @@
 {
   "name": "mcp-technical-verification",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Production-ready Model Context Protocol (MCP) server & TypeScript Client SDK providing deterministic technical verification (SPF/DMARC/MX DNS audits, live TLS inspection, HTTP webhooks, DNSBL spam checks, AI bot firewall, subdomain takeover) with Apify Standby & x402 Base USDC micropayments",
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -13,7 +13,8 @@
     "dist",
     "README.md",
     "LICENSE",
-    "smithery.yaml"
+    "smithery.yaml",
+    "action.yml"
   ],
   "publishConfig": {
     "access": "public"

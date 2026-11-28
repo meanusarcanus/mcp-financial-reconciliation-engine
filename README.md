@@ -3,6 +3,7 @@
 
 [![npm version](https://img.shields.io/npm/v/mcp-technical-verification.svg)](https://www.npmjs.com/package/mcp-technical-verification)
 [![npm downloads](https://img.shields.io/npm/dm/mcp-technical-verification.svg)](https://www.npmjs.com/package/mcp-technical-verification)
+[![GitHub Action](https://img.shields.io/badge/GitHub%20Action-CI%2FCD%20Gate-2088FF.svg?logo=githubactions&logoColor=white)](https://github.com/meanusarcanus/mcp-technical-verification)
 [![Apify Actor](https://img.shields.io/badge/Apify-Standby%20Actor-orange.svg)](https://apify.com/meanusarcanus/mcp-technical-verification)
 [![Model Context Protocol](https://img.shields.io/badge/MCP-Streamable%20HTTP-blue.svg)](https://modelcontextprotocol.io)
 [![Smithery](https://img.shields.io/badge/Smithery-Registry%20Ready-purple.svg)](https://smithery.ai)
@@ -198,6 +199,42 @@ Configure a remote MCP server with Streamable HTTP:
 ### 4. Autonomous Web3 Agents (x402 Base USDC Micropayments)
 Autonomous agents can transact trustlessly on Base using the x402 protocol without needing an Apify account:
 See [Autonomous Agent Verification Hook](examples/agent-verification-hook.md) for full setup.
+
+---
+
+## 🤖 GitHub Action CI/CD Gate
+
+Drop deterministic infrastructure and SSL verification directly into your deployment pipeline:
+
+```yaml
+name: "Post-Deployment Verification Gate"
+on:
+  deployment_status:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify Live Domain & SSL Health
+        uses: meanusarcanus/mcp-technical-verification@v1
+        with:
+          domain: "myapp.com"
+          webhook-url: "https://myapp.com/api/webhook"
+          min-score: "70" # Fails CI if composite score is < 70
+```
+
+### Action Inputs & Outputs
+
+| Input | Description | Default |
+| :--- | :--- | :--- |
+| `domain` | Target domain or hostname to audit (e.g. `example.com`) | Optional |
+| `webhook-url` | Webhook or API endpoint URL to probe | Optional |
+| `min-score` | Minimum acceptable reliability score (0-100) | `70` |
+| `fail-on-error`| Whether to fail the workflow step on low score or error | `true` |
+
+Outputs: `${{ steps.verify.outputs.reliability-score }}`, `${{ steps.verify.outputs.status }}`, `${{ steps.verify.outputs.ssl-valid }}`.
 
 ---
 

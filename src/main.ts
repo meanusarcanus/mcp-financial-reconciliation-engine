@@ -1,4 +1,5 @@
 import express from "express";
+import { fileURLToPath } from "node:url";
 import { Actor } from "apify";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createVerificationMcpServer } from "./server.js";
@@ -221,7 +222,14 @@ async function main() {
   }
 }
 
-if (process.env.NODE_ENV !== "test") {
+const isDirectEntry = Boolean(
+  process.argv[1] &&
+  (fileURLToPath(import.meta.url) === process.argv[1] ||
+    process.argv[1].endsWith("/main.js") ||
+    process.argv[1].endsWith("/main.ts"))
+);
+
+if (isDirectEntry && process.env.NODE_ENV !== "test") {
   main().catch(async (err) => {
     console.error("[MCP Server] Fatal initialization error:", err);
     await Actor.exit({ exitCode: 1 });
