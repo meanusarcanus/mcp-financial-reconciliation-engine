@@ -1,6 +1,8 @@
 # Deterministic Technical Verification MCP Server
 ### Production-Ready Apify Standby Server Actor & x402 Micropayment Engine for Autonomous AI Agents
 
+[![npm version](https://img.shields.io/npm/v/mcp-technical-verification.svg)](https://www.npmjs.com/package/mcp-technical-verification)
+[![npm downloads](https://img.shields.io/npm/dm/mcp-technical-verification.svg)](https://www.npmjs.com/package/mcp-technical-verification)
 [![Apify Actor](https://img.shields.io/badge/Apify-Standby%20Actor-orange.svg)](https://apify.com/meanusarcanus/mcp-technical-verification)
 [![Model Context Protocol](https://img.shields.io/badge/MCP-Streamable%20HTTP-blue.svg)](https://modelcontextprotocol.io)
 [![Smithery](https://img.shields.io/badge/Smithery-Registry%20Ready-purple.svg)](https://smithery.ai)
