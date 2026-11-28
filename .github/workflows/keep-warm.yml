@@ -1,0 +1,71 @@
+name: Standby Keep-Warm & Health Watchdog
+
+on:
+  schedule:
+    # Run every 10 minutes to prevent standby container scale-down and eliminate cold starts
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-standby:
+    name: Ping Standby Container Health
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health Check Ping
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          START_TIME=$(date +%s%3N)
+          HTTP_RESPONSE=$(curl -s -w "\n%{http_code}" \
+            -H "Authorization: Bearer $APIFY_TOKEN" \
+            https://meanusarcanus--mcp-technical-verification.apify.actor/health)
+          END_TIME=$(date +%s%3N)
+          LATENCY=$((END_TIME - START_TIME))
+          
+          HTTP_BODY=$(echo "$HTTP_RESPONSE" | sed '$d')
+          HTTP_STATUS=$(echo "$HTTP_RESPONSE" | tail -n1)
+          
+          echo "=========================================="
+          echo "  Standby Container Health Check"
+          echo "=========================================="
+          echo "HTTP Status: $HTTP_STATUS"
+          echo "Latency:     ${LATENCY}ms"
+          echo "Response:    $HTTP_BODY"
+          echo "=========================================="
+          
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            echo "❌ Health check failed with status $HTTP_STATUS"
+            exit 1
+          fi
+          
+          echo "✅ Standby container is warm and operational."
+
+      - name: Warm MCP Tools Transport
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          START_TIME=$(date +%s%3N)
+          HTTP_RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
+            -H "Authorization: Bearer $APIFY_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json, text/event-stream" \
+            -d '{"jsonrpc":"2.0","id":"keep-warm-probe","method":"tools/list"}' \
+            https://meanusarcanus--mcp-technical-verification.apify.actor/mcp)
+          END_TIME=$(date +%s%3N)
+          LATENCY=$((END_TIME - START_TIME))
+          
+          HTTP_STATUS=$(echo "$HTTP_RESPONSE" | tail -n1)
+          
+          echo "=========================================="
+          echo "  MCP Tools List Endpoint"
+          echo "=========================================="
+          echo "HTTP Status: $HTTP_STATUS"
+          echo "Latency:     ${LATENCY}ms"
+          echo "=========================================="
+          
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            echo "❌ MCP endpoint failed with status $HTTP_STATUS"
+            exit 1
+          fi
+          
+          echo "✅ MCP Streamable HTTP transport is warm."
