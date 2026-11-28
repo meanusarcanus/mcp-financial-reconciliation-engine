@@ -5,19 +5,20 @@ runtime: "node"
 
 startCommand:
   type: "stdio"
+  configSchema:
+    type: "object"
+    properties:
+      APIFY_TOKEN:
+        type: "string"
+        description: "Apify API Token for Bearer authentication (optional if using x402 on Base)"
+      MERCHANT_WALLET_ADDRESS:
+        type: "string"
+        description: "Merchant wallet address on Base for receiving x402 USDC micropayments"
   command: "node"
   args:
     - "dist/main.js"
 
 remoteUrl: "https://meanusarcanus--mcp-technical-verification.apify.actor/mcp"
-
-env:
-  APIFY_TOKEN:
-    description: "Apify API Token for Bearer authentication (optional if using x402 Base USDC micropayments)"
-    required: false
-  MERCHANT_WALLET_ADDRESS:
-    description: "Merchant wallet address on Base for receiving x402 USDC payments"
-    required: false
 
 tools:
   - name: "audit_domain_email_security"
