@@ -6,6 +6,7 @@ export interface InspectSslCertificateInput {
   hostname: string;
   port?: number;
   verbose?: boolean;
+  skipCharge?: boolean;
 }
 
 export interface SslInspectionResult {
@@ -157,7 +158,7 @@ export async function inspectSslCertificate(
 
             // Charge Pay-Per-Event only on completed inspection
             try {
-              if (Actor.isAtHome()) {
+              if (!input.skipCharge && Actor.isAtHome()) {
                 await Actor.charge({ eventName: "ssl-inspection" });
               }
             } catch (chargeErr) {

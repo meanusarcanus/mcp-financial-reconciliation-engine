@@ -1,0 +1,36 @@
+# Smithery MCP Server Manifest
+# https://smithery.ai
+version: "1.0.0"
+runtime: "node"
+
+startCommand:
+  type: "stdio"
+  command: "node"
+  args:
+    - "dist/main.js"
+
+remoteUrl: "https://meanusarcanus--mcp-technical-verification.apify.actor/mcp"
+
+env:
+  APIFY_TOKEN:
+    description: "Apify API Token for Bearer authentication (optional if using x402 Base USDC micropayments)"
+    required: false
+  MERCHANT_WALLET_ADDRESS:
+    description: "Merchant wallet address on Base for receiving x402 USDC payments"
+    required: false
+
+tools:
+  - name: "audit_domain_email_security"
+    description: "Deterministically audits live DNS records (SPF, DMARC, DKIM, MX) for email spoofing vulnerabilities and deliverability readiness."
+  - name: "inspect_ssl_certificate"
+    description: "Opens a live TLS handshake to inspect SSL certificate validity, days until expiration, and cipher suites."
+  - name: "verify_webhook_endpoint"
+    description: "Probes public HTTP endpoints from an external vantage point for TTFB latency, status codes, and security headers."
+  - name: "check_dnsbl_spam_blacklists"
+    description: "Queries target IP or domain across 10+ real-time DNSBL spam blacklists to evaluate sender reputation."
+  - name: "audit_ai_crawler_firewall"
+    description: "Audits a website's robots.txt and HTTP headers for AI scraping permissions (GPTBot, ClaudeBot, PerplexityBot)."
+  - name: "detect_subdomain_takeover"
+    description: "Inspects DNS CNAME records for dangling cloud provider endpoints susceptible to subdomain takeover."
+  - name: "audit_complete_infrastructure_health"
+    description: "Composite multi-vector technical health audit bundling DNS, SSL, and HTTP reachability into a 0-100 score."

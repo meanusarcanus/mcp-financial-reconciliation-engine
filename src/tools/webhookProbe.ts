@@ -5,6 +5,7 @@ export interface VerifyWebhookEndpointInput {
   url: string;
   expectedStatus?: number;
   verbose?: boolean;
+  skipCharge?: boolean;
 }
 
 export interface WebhookProbeResult {
@@ -133,7 +134,7 @@ export async function verifyWebhookEndpoint(
 
     // Charge Pay-Per-Event only on completed probe response
     try {
-      if (Actor.isAtHome()) {
+      if (!input.skipCharge && Actor.isAtHome()) {
         await Actor.charge({ eventName: "webhook-probe" });
       }
     } catch (chargeErr) {

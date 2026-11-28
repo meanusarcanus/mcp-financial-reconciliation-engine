@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "mcp-technical-verification",
   "title": "Deterministic Technical Verification MCP Server",
-  "description": "Deterministic technical verification tools for autonomous AI agents (SPF/DMARC/DKIM/MX DNS audits, live SSL/TLS certificate inspection, and webhook reachability probes) with sub-500ms warm latency and Pay-Per-Event billing.",
+  "description": "Deterministic technical verification tools for autonomous AI agents (SPF/DMARC/DKIM/MX DNS audits, live SSL/TLS inspection, HTTP webhook probes, DNSBL spam checks, AI bot firewall audits, subdomain takeover scans, and composite health) with sub-500ms warm latency and Pay-Per-Event / x402 Base billing.",
   "version": "1.0",
   "meta": {
     "templateId": "ts-start"

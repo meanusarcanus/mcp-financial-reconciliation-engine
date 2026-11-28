@@ -13,15 +13,26 @@
         "health",
         "audit_domain_email_security",
         "inspect_ssl_certificate",
-        "verify_webhook_endpoint"
+        "verify_webhook_endpoint",
+        "check_dnsbl_spam_blacklists",
+        "audit_ai_crawler_firewall",
+        "detect_subdomain_takeover",
+        "audit_complete_infrastructure_health"
       ]
     },
     "domain": {
       "title": "Target Domain",
       "type": "string",
-      "description": "Domain to audit for email security (SPF, DMARC, DKIM, MX). E.g. 'google.com'",
+      "description": "Domain to audit for email security, AI firewall, takeover, or composite health. E.g. 'google.com'",
       "editor": "textfield",
       "prefill": "google.com"
+    },
+    "target": {
+      "title": "Target IP or Domain (DNSBL Check)",
+      "type": "string",
+      "description": "IPv4 address or domain to check against 10+ spam blacklists. E.g. '8.8.8.8' or 'mail.example.com'",
+      "editor": "textfield",
+      "prefill": "8.8.8.8"
     },
     "dkimSelectors": {
       "title": "DKIM Selectors",
@@ -50,6 +61,12 @@
       "description": "Public URL to probe for reachability, TTFB latency, and security headers. E.g. 'https://httpbin.org/get'",
       "editor": "textfield",
       "prefill": "https://httpbin.org/get"
+    },
+    "webhookUrl": {
+      "title": "Composite Health Webhook URL",
+      "type": "string",
+      "description": "Optional webhook endpoint for composite health check (defaults to https://${domain})",
+      "editor": "textfield"
     },
     "expectedStatus": {
       "title": "Expected HTTP Status",

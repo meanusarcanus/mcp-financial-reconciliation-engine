@@ -5,6 +5,11 @@ import { createVerificationMcpServer } from "./server.js";
 import { auditDomainEmailSecurity } from "./tools/emailSecurity.js";
 import { inspectSslCertificate } from "./tools/sslInspection.js";
 import { verifyWebhookEndpoint } from "./tools/webhookProbe.js";
+import { checkDnsblSpamBlacklists } from "./tools/dnsblCheck.js";
+import { auditAiCrawlerFirewall } from "./tools/aiFirewallAudit.js";
+import { detectSubdomainTakeover } from "./tools/subdomainTakeover.js";
+import { auditCompleteInfrastructureHealth } from "./tools/compositeHealth.js";
+import { createX402Middleware } from "./security/x402.js";
 
 export function createExpressApp() {
   const app = express();
@@ -17,7 +22,16 @@ export function createExpressApp() {
       server: "mcp-technical-verification",
       version: "1.0.0",
       uptime: process.uptime(),
-      standby: true
+      standby: true,
+      tools: [
+        "audit_domain_email_security",
+        "inspect_ssl_certificate",
+        "verify_webhook_endpoint",
+        "check_dnsbl_spam_blacklists",
+        "audit_ai_crawler_firewall",
+        "detect_subdomain_takeover",
+        "audit_complete_infrastructure_health"
+      ]
     });
   });
 
@@ -27,9 +41,16 @@ export function createExpressApp() {
       name: "Deterministic Technical Verification MCP Server",
       mcpEndpoint: "/mcp",
       healthEndpoint: "/health",
-      protocol: "Streamable HTTP (MCP)"
+      protocol: "Streamable HTTP (MCP)",
+      monetization: {
+        web2: "Apify Pay-Per-Event (Bearer Token)",
+        web3: "x402 Micropayments on Base (USDC)"
+      }
     });
   });
+
+  // Dual-channel billing & payment verification middleware (x402 + Apify Bearer)
+  app.use(createX402Middleware());
 
   // Streamable HTTP MCP endpoint (POST)
   app.post("/mcp", async (req, res) => {
@@ -149,6 +170,32 @@ async function main() {
           verbose: input.verbose
         });
         break;
+      case "check_dnsbl_spam_blacklists":
+        result = await checkDnsblSpamBlacklists({
+          target: input.target || "8.8.8.8",
+          verbose: input.verbose
+        });
+        break;
+      case "audit_ai_crawler_firewall":
+        result = await auditAiCrawlerFirewall({
+          domain: input.domain || "https://openai.com",
+          verbose: input.verbose
+        });
+        break;
+      case "detect_subdomain_takeover":
+        result = await detectSubdomainTakeover({
+          domain: input.domain || "example.com",
+          verbose: input.verbose
+        });
+        break;
+      case "audit_complete_infrastructure_health":
+        result = await auditCompleteInfrastructureHealth({
+          domain: input.domain || "google.com",
+          webhookUrl: input.webhookUrl,
+          port: input.port || 443,
+          verbose: input.verbose
+        });
+        break;
       case "health":
       default:
         result = {
@@ -158,7 +205,11 @@ async function main() {
           availableTools: [
             "audit_domain_email_security",
             "inspect_ssl_certificate",
-            "verify_webhook_endpoint"
+            "verify_webhook_endpoint",
+            "check_dnsbl_spam_blacklists",
+            "audit_ai_crawler_firewall",
+            "detect_subdomain_takeover",
+            "audit_complete_infrastructure_health"
           ]
         };
         break;

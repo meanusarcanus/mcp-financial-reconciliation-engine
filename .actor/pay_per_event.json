@@ -13,5 +13,25 @@
     "eventTitle": "Webhook Endpoint Reachability Probe",
     "eventDescription": "Executes non-mutating HTTP probe for reachability, TTFB latency in milliseconds, TLS status, and security headers. Charged only after a valid probe completes.",
     "eventPriceUsd": 0.001
+  },
+  "dnsbl-check": {
+    "eventTitle": "DNSBL Spam Blacklist Reputation Check",
+    "eventDescription": "Performs parallel DNSBL queries across 10+ spam blacklists to evaluate sender and domain reputation. Charged only after completed blacklist resolution.",
+    "eventPriceUsd": 0.002
+  },
+  "ai-firewall-audit": {
+    "eventTitle": "AI Crawler & Bot Firewall Audit",
+    "eventDescription": "Parses robots.txt and HTTP headers to evaluate AI scraping permissions for GPTBot, ClaudeBot, PerplexityBot, etc. Charged only after valid audit.",
+    "eventPriceUsd": 0.001
+  },
+  "subdomain-takeover-scan": {
+    "eventTitle": "Subdomain Takeover Vulnerability Scan",
+    "eventDescription": "Inspects DNS CNAME records for dangling cloud provider pointers (AWS S3, GitHub Pages, Vercel, Heroku, etc.). Charged only after completed takeover scan.",
+    "eventPriceUsd": 0.005
+  },
+  "composite-health-audit": {
+    "eventTitle": "Composite Infrastructure Health Audit",
+    "eventDescription": "Bundles DNS email security, SSL/TLS inspection, and HTTP webhook reachability into a consolidated 0-100 reliability score. Charged only after valid composite run.",
+    "eventPriceUsd": 0.003
   }
 }

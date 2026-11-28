@@ -132,8 +132,64 @@ const TEST_CASES = [
     targetDisplay: "https://www.google.com",
     validate: (res) => res?.valid === true && res?.tlsValid === true
   },
+  {
+    category: "Standard Valid",
+    tool: "check_dnsbl_spam_blacklists",
+    input: { target: "8.8.8.8" },
+    targetDisplay: "8.8.8.8 (DNSBL)",
+    validate: (res) => res?.valid === true && typeof res?.reputationScore === "number"
+  },
+  {
+    category: "Standard Valid",
+    tool: "check_dnsbl_spam_blacklists",
+    input: { target: "1.1.1.1" },
+    targetDisplay: "1.1.1.1 (DNSBL)",
+    validate: (res) => res?.valid === true && typeof res?.reputationScore === "number"
+  },
+  {
+    category: "Standard Valid",
+    tool: "audit_ai_crawler_firewall",
+    input: { domain: "openai.com" },
+    targetDisplay: "openai.com (Robots.txt)",
+    validate: (res) => res?.valid === true && typeof res?.aiFriendlinessScore === "number"
+  },
+  {
+    category: "Standard Valid",
+    tool: "audit_ai_crawler_firewall",
+    input: { domain: "anthropic.com" },
+    targetDisplay: "anthropic.com (Robots.txt)",
+    validate: (res) => res?.valid === true && res?.allowedBots !== undefined
+  },
+  {
+    category: "Standard Valid",
+    tool: "detect_subdomain_takeover",
+    input: { domain: "google.com" },
+    targetDisplay: "google.com (CNAME Takeover)",
+    validate: (res) => res?.valid === true && res?.vulnerable === false
+  },
+  {
+    category: "Standard Valid",
+    tool: "detect_subdomain_takeover",
+    input: { domain: "github.com" },
+    targetDisplay: "github.com (CNAME Takeover)",
+    validate: (res) => res?.valid === true
+  },
+  {
+    category: "Standard Valid",
+    tool: "audit_complete_infrastructure_health",
+    input: { domain: "google.com" },
+    targetDisplay: "google.com (Composite Health)",
+    validate: (res) => res?.valid === true && typeof res?.reliabilityScore === "number"
+  },
+  {
+    category: "Standard Valid",
+    tool: "audit_complete_infrastructure_health",
+    input: { domain: "cloudflare.com" },
+    targetDisplay: "cloudflare.com (Composite Health)",
+    validate: (res) => res?.valid === true && res?.rating !== undefined
+  },
 
-  // --- Category 2: Graceful Edge-Case & SSRF Security Checks (3 requests) ---
+  // --- Category 2: Graceful Edge-Case & SSRF Security Checks ---
   {
     category: "Edge Case (NXDOMAIN)",
     tool: "audit_domain_email_security",
@@ -155,6 +211,20 @@ const TEST_CASES = [
     tool: "verify_webhook_endpoint",
     input: { url: "http://127.0.0.1:8080" },
     targetDisplay: "http://127.0.0.1:8080",
+    validate: (res) => res?.valid === false && res?.errorCode === "SSRF_BLOCKED"
+  },
+  {
+    category: "SSRF Security Block",
+    tool: "check_dnsbl_spam_blacklists",
+    input: { target: "127.0.0.1" },
+    targetDisplay: "127.0.0.1 (SSRF DNSBL)",
+    validate: (res) => res?.valid === false && res?.errorCode === "SSRF_BLOCKED"
+  },
+  {
+    category: "SSRF Security Block",
+    tool: "audit_complete_infrastructure_health",
+    input: { domain: "169.254.169.254" },
+    targetDisplay: "169.254.169.254 (SSRF Composite)",
     validate: (res) => res?.valid === false && res?.errorCode === "SSRF_BLOCKED"
   }
 ];
@@ -226,6 +296,14 @@ async function callMcpTool(testCase, reqId) {
         summaryDetail = `Expires in: ${parsedPayload.daysUntilExpiration}d, Protocol: ${parsedPayload.protocol}`;
       } else if (testCase.tool === "verify_webhook_endpoint") {
         summaryDetail = `HTTP ${parsedPayload.status}, TTFB: ${parsedPayload.ttfbMs}ms, TLS: ${parsedPayload.tlsValid}`;
+      } else if (testCase.tool === "check_dnsbl_spam_blacklists") {
+        summaryDetail = `Score: ${parsedPayload.reputationScore}/100 (${parsedPayload.rating}), Listed: ${parsedPayload.listedCount}/${parsedPayload.totalChecked}`;
+      } else if (testCase.tool === "audit_ai_crawler_firewall") {
+        summaryDetail = `AI Score: ${parsedPayload.aiFriendlinessScore}/100, Allowed: ${parsedPayload.allowedBots?.length || 0}, Blocked: ${parsedPayload.blockedBots?.length || 0}`;
+      } else if (testCase.tool === "detect_subdomain_takeover") {
+        summaryDetail = `Vulnerable: ${parsedPayload.vulnerable}, Provider: ${parsedPayload.provider || "none"}`;
+      } else if (testCase.tool === "audit_complete_infrastructure_health") {
+        summaryDetail = `Reliability: ${parsedPayload.reliabilityScore}/100 (${parsedPayload.rating}), Issues: ${parsedPayload.issues?.length || 0}`;
       }
     } else if (parsedPayload?.valid === false) {
       summaryDetail = `[Controlled Response] ${parsedPayload.errorCode}: ${parsedPayload.reason}`;

@@ -1,9 +1,23 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import http from "node:http";
+import { generatePrivateKey } from "viem/accounts";
 import { Actor } from "apify";
 import { auditDomainEmailSecurity } from "../src/tools/emailSecurity.js";
 import { inspectSslCertificate } from "../src/tools/sslInspection.js";
 import { verifyWebhookEndpoint } from "../src/tools/webhookProbe.js";
+import { checkDnsblSpamBlacklists } from "../src/tools/dnsblCheck.js";
+import { auditAiCrawlerFirewall } from "../src/tools/aiFirewallAudit.js";
+import { detectSubdomainTakeover } from "../src/tools/subdomainTakeover.js";
+import { auditCompleteInfrastructureHealth } from "../src/tools/compositeHealth.js";
+import {
+  createPaymentDemand,
+  X402AgentClient,
+  MemoryNonceStore,
+  X402Verifier,
+  X402_HEADER_PAYMENT_REQUIRED,
+  X402_HEADER_PAYMENT,
+  X402_HEADER_PAYMENT_RECEIPT
+} from "../src/security/x402.js";
 import { isIpRestricted, validateTargetHost } from "../src/security/ssrf.js";
 import { createExpressApp } from "../src/main.js";
 import { createVerificationMcpServer } from "../src/server.js";
@@ -234,6 +248,169 @@ describe("Deterministic Technical Verification Tools Suite", () => {
       expect(result.valid).toBe(false);
       expect(result.errorCode).toBe("INVALID_URL_SYNTAX");
       expect(Actor.charge).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Tool 4: check_dnsbl_spam_blacklists", () => {
+    it("should query public IP 8.8.8.8 and charge dnsbl-check event", async () => {
+      const result = await checkDnsblSpamBlacklists({
+        target: "8.8.8.8",
+        verbose: true
+      });
+
+      expect(result.valid).toBe(true);
+      expect(result.clean).toBe(true);
+      expect(result.reputationScore).toBeGreaterThanOrEqual(90);
+      expect(result.totalChecked).toBeGreaterThan(0);
+      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "dnsbl-check" });
+    }, 10000);
+
+    it("should block SSRF loopback target and never charge", async () => {
+      const result = await checkDnsblSpamBlacklists({
+        target: "127.0.0.1"
+      });
+
+      expect(result.valid).toBe(false);
+      expect(result.errorCode).toBe("SSRF_BLOCKED");
+      expect(Actor.charge).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Tool 5: audit_ai_crawler_firewall", () => {
+    it("should audit robots.txt on google.com and charge ai-firewall-audit event", async () => {
+      const result = await auditAiCrawlerFirewall({
+        domain: "google.com",
+        verbose: true
+      });
+
+      expect(result.valid).toBe(true);
+      expect(typeof result.aiFriendlinessScore).toBe("number");
+      expect(result.allowedBots).toBeDefined();
+      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "ai-firewall-audit" });
+    }, 10000);
+
+    it("should block SSRF loopback URL and never charge", async () => {
+      const result = await auditAiCrawlerFirewall({
+        domain: "http://127.0.0.1/robots.txt"
+      });
+
+      expect(result.valid).toBe(false);
+      expect(result.errorCode).toBe("SSRF_BLOCKED");
+      expect(Actor.charge).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Tool 6: detect_subdomain_takeover", () => {
+    it("should inspect CNAME for google.com and charge subdomain-takeover-scan event", async () => {
+      const result = await detectSubdomainTakeover({
+        domain: "google.com"
+      });
+
+      expect(result.valid).toBe(true);
+      expect(result.vulnerable).toBe(false);
+      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "subdomain-takeover-scan" });
+    }, 10000);
+
+    it("should block SSRF loopback target and never charge", async () => {
+      const result = await detectSubdomainTakeover({
+        domain: "127.0.0.1"
+      });
+
+      expect(result.valid).toBe(false);
+      expect(result.errorCode).toBe("SSRF_BLOCKED");
+      expect(Actor.charge).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Tool 7: audit_complete_infrastructure_health", () => {
+    it("should execute composite audit on google.com and charge composite-health-audit event once", async () => {
+      const result = await auditCompleteInfrastructureHealth({
+        domain: "google.com"
+      });
+
+      expect(result.valid).toBe(true);
+      expect(result.domain).toBe("google.com");
+      expect(typeof result.reliabilityScore).toBe("number");
+      expect(result.reliabilityScore).toBeGreaterThanOrEqual(50);
+      expect(result.rating).toBeDefined();
+      expect(result.emailSecurity).toBeDefined();
+      expect(result.ssl).toBeDefined();
+      expect(result.webhook).toBeDefined();
+      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "composite-health-audit" });
+      expect(Actor.charge).toHaveBeenCalledTimes(1);
+    }, 15000);
+
+    it("should block SSRF target on composite health check and never charge", async () => {
+      const result = await auditCompleteInfrastructureHealth({
+        domain: "127.0.0.1"
+      });
+
+      expect(result.valid).toBe(false);
+      expect(result.errorCode).toBe("SSRF_BLOCKED");
+      expect(Actor.charge).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Dual-Channel Monetization: x402 Micropayments", () => {
+    it("should create valid payment demand and verify EIP-712 payment authorization", async () => {
+      const nonceStore = new MemoryNonceStore();
+      const verifier = new X402Verifier(nonceStore);
+      const privateKey = generatePrivateKey();
+      const client = new X402AgentClient({ privateKey });
+
+      const demand = await createPaymentDemand("0.002", undefined, undefined, nonceStore);
+      const timestamp = Math.floor(Date.now() / 1000);
+
+      const signature = await client.account.signTypedData({
+        domain: {
+          name: "x402-protocol",
+          version: "1",
+          chainId: demand.chainId,
+          verifyingContract: "0x0000000000000000000000000000000000000000"
+        },
+        types: {
+          X402Payment: [
+            { name: "payer", type: "address" },
+            { name: "recipient", type: "address" },
+            { name: "token", type: "address" },
+            { name: "amountAtomic", type: "uint256" },
+            { name: "nonce", type: "string" },
+            { name: "timestamp", type: "uint256" }
+          ]
+        },
+        primaryType: "X402Payment",
+        message: {
+          payer: client.account.address,
+          recipient: demand.recipient,
+          token: demand.token,
+          amountAtomic: BigInt(demand.amountAtomic),
+          nonce: demand.nonce,
+          timestamp: BigInt(timestamp)
+        }
+      });
+
+      const auth = {
+        version: demand.version,
+        payer: client.account.address,
+        recipient: demand.recipient,
+        token: demand.token,
+        amountAtomic: demand.amountAtomic,
+        nonce: demand.nonce,
+        timestamp,
+        network: demand.network,
+        chainId: demand.chainId,
+        signature
+      };
+
+      const verification = await verifier.verify(auth, demand);
+      expect(verification.valid).toBe(true);
+      expect(verification.receipt?.status).toBe("verified");
+      expect(verification.receipt?.payer).toBe(client.account.address);
+
+      // Replay attack prevention: attempting to reuse same nonce fails
+      const replay = await verifier.verify(auth, demand);
+      expect(replay.valid).toBe(false);
+      expect(replay.error).toContain("replay prevention");
     });
   });
 

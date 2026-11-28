@@ -6,6 +6,7 @@ export interface AuditDomainEmailSecurityInput {
   domain: string;
   dkimSelectors?: string[];
   verbose?: boolean;
+  skipCharge?: boolean;
 }
 
 export interface EmailSecurityResult {
@@ -306,7 +307,7 @@ export async function auditDomainEmailSecurity(
 
   // Successful DNS verification: Charge Pay-Per-Event
   try {
-    if (Actor.isAtHome()) {
+    if (!input.skipCharge && Actor.isAtHome()) {
       await Actor.charge({ eventName: "security-audit" });
     }
   } catch (chargeErr) {
