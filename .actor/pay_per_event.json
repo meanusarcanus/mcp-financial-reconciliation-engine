@@ -1,0 +1,17 @@
+{
+  "security-audit": {
+    "eventTitle": "Domain Email Security Audit",
+    "eventDescription": "Performs live DNS verification of SPF, DMARC, DKIM, and MX records with vulnerability risk scoring. Charged only after successful DNS resolution.",
+    "eventPriceUsd": 0.001
+  },
+  "ssl-inspection": {
+    "eventTitle": "SSL/TLS Certificate Inspection",
+    "eventDescription": "Performs live TLS handshake inspection for certificate expiry, SANs, cipher suite, and TLS version. Charged only after successful TLS inspection.",
+    "eventPriceUsd": 0.001
+  },
+  "webhook-probe": {
+    "eventTitle": "Webhook Endpoint Reachability Probe",
+    "eventDescription": "Executes non-mutating HTTP probe for reachability, TTFB latency in milliseconds, TLS status, and security headers. Charged only after a valid probe completes.",
+    "eventPriceUsd": 0.001
+  }
+}

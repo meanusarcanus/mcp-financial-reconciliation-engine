@@ -1,0 +1,44 @@
+{
+  "name": "mcp-technical-verification",
+  "version": "1.0.0",
+  "description": "Production-ready, stateless MCP server for autonomous AI agents providing deterministic technical verification (DNS/SPF/DMARC/DKIM, SSL/TLS inspection, webhook probing) with Apify Standby & Pay-Per-Event monetization",
+  "main": "dist/main.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "dev": "tsx src/main.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "apify",
+    "standby-actor",
+    "pay-per-event",
+    "dns-audit",
+    "spf",
+    "dmarc",
+    "dkim",
+    "ssl-inspection",
+    "webhook-verification",
+    "ai-agents"
+  ],
+  "author": "Apify & AI Agent Community",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.6.1",
+    "apify": "^3.3.0",
+    "express": "^4.21.2",
+    "ipaddr.js": "^2.2.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.17.24",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.8"
+  }
+}

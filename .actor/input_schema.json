@@ -1,0 +1,68 @@
+{
+  "title": "Deterministic Technical Verification MCP Server Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "action": {
+      "title": "Action / Tool to execute (fallback mode)",
+      "type": "string",
+      "description": "Select tool to execute in single-run fallback mode. In Standby mode, tools are invoked automatically via the /mcp endpoint.",
+      "editor": "select",
+      "default": "health",
+      "enum": [
+        "health",
+        "audit_domain_email_security",
+        "inspect_ssl_certificate",
+        "verify_webhook_endpoint"
+      ]
+    },
+    "domain": {
+      "title": "Target Domain",
+      "type": "string",
+      "description": "Domain to audit for email security (SPF, DMARC, DKIM, MX). E.g. 'google.com'",
+      "editor": "textfield",
+      "prefill": "google.com"
+    },
+    "dkimSelectors": {
+      "title": "DKIM Selectors",
+      "type": "array",
+      "description": "Optional DKIM selector prefixes to test (e.g. ['google', 'default', 'k1'])",
+      "editor": "json",
+      "prefill": ["google", "default"]
+    },
+    "hostname": {
+      "title": "Target Hostname",
+      "type": "string",
+      "description": "Hostname for SSL/TLS certificate inspection. E.g. 'cloudflare.com'",
+      "editor": "textfield",
+      "prefill": "cloudflare.com"
+    },
+    "port": {
+      "title": "TLS Port",
+      "type": "integer",
+      "description": "Port for SSL/TLS inspection (default: 443)",
+      "editor": "number",
+      "default": 443
+    },
+    "url": {
+      "title": "Webhook / API URL",
+      "type": "string",
+      "description": "Public URL to probe for reachability, TTFB latency, and security headers. E.g. 'https://httpbin.org/get'",
+      "editor": "textfield",
+      "prefill": "https://httpbin.org/get"
+    },
+    "expectedStatus": {
+      "title": "Expected HTTP Status",
+      "type": "integer",
+      "description": "Expected status code for webhook verification (default: 200)",
+      "editor": "number",
+      "default": 200
+    },
+    "verbose": {
+      "title": "Verbose Telemetry",
+      "type": "boolean",
+      "description": "Return extended diagnostic data (certificate chain, raw headers). Default is false for token compression.",
+      "default": false
+    }
+  }
+}
