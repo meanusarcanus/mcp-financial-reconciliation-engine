@@ -21,7 +21,7 @@ ENV ACTOR_STANDBY_PORT=8080
 ENV MERCHANT_WALLET_ADDRESS=0xf476fbD727b76BF203c1b1A3bfAEB5B776676Fcf
 
 COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 COPY --from=builder /usr/src/app/dist ./dist
 COPY .actor/ ./.actor/
