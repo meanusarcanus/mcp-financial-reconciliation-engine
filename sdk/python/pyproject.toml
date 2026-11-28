@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-technical-verification"
+version = "1.0.0"
+authors = [
+  { name = "meanusarcanus", email = "meanusarcanus@gmail.com" },
+]
+description = "Official Python Client SDK for Deterministic Technical Verification Model Context Protocol (MCP) Server"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "Apache-2.0" }
+dependencies = [
+  "requests>=2.25.0",
+]
+keywords = [
+  "mcp",
+  "model-context-protocol",
+  "ai-agents",
+  "dns",
+  "ssl",
+  "webhook",
+  "langchain",
+  "crewai",
+  "autogen",
+  "x402",
+  "apify"
+]
+
+[project.scripts]
+mcp-technical-verification = "mcp_technical_verification.cli:main"
+
+[project.urls]
+"Homepage" = "https://github.com/meanusarcanus/mcp-technical-verification"
+"Documentation" = "https://github.com/meanusarcanus/mcp-technical-verification#readme"
+"Bug Tracker" = "https://github.com/meanusarcanus/mcp-technical-verification/issues"
+"Apify Actor" = "https://apify.com/meanusarcanus/mcp-technical-verification"
