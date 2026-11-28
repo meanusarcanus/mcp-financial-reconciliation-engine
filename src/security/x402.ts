@@ -19,7 +19,7 @@ export const BASE_USDC_ADDRESS: Address = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA
 export const BASE_CHAIN_ID = 8453;
 export const DEFAULT_MERCHANT_WALLET: Address =
   (process.env.MERCHANT_WALLET_ADDRESS as Address) ||
-  "0x41215D81180560447cbbdB47bb08D10008204D58";
+  "0xf476fbD727b76BF203c1b1A3bfAEB5B776676Fcf";
 
 export interface PaymentDemand {
   version: string;
