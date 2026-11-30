@@ -1,74 +1,69 @@
 {
-  "name": "mcp-technical-verification",
-  "version": "1.0.3",
-  "description": "Production-ready Model Context Protocol (MCP) server & TypeScript Client SDK providing deterministic technical verification (SPF/DMARC/MX DNS audits, live TLS inspection, HTTP webhooks, DNSBL spam checks, AI bot firewall, subdomain takeover) with Apify Standby & x402 Base USDC micropayments",
+  "name": "mcp-clean-web-markdown",
+  "version": "1.0.0",
+  "description": "Production-ready, stateless Model Context Protocol (MCP) server & Apify Actor that converts public web pages, documentation, and articles into clean, token-budgeted Markdown and structured metadata for autonomous AI agents",
   "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "type": "module",
-  "bin": {
-    "mcp-technical-verification": "dist/cli.js"
-  },
   "files": [
     "dist",
     "README.md",
     "LICENSE",
-    "smithery.yaml",
-    "action.yml"
+    ".actor"
   ],
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/meanusarcanus/mcp-technical-verification.git"
+    "url": "git+https://github.com/apify/mcp-clean-web-markdown.git"
   },
-  "bugs": {
-    "url": "https://github.com/meanusarcanus/mcp-technical-verification/issues"
-  },
-  "homepage": "https://github.com/meanusarcanus/mcp-technical-verification#readme",
   "scripts": {
     "build": "tsc",
     "start": "node dist/main.js",
     "dev": "tsx src/main.ts",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "prepare": "npm run build"
+    "test:watch": "vitest"
   },
   "keywords": [
     "mcp",
     "model-context-protocol",
     "mcp-server",
-    "sdk",
     "apify",
+    "apify-actor",
     "standby-actor",
-    "x402",
-    "base-usdc",
-    "dns-audit",
-    "spf",
-    "dmarc",
-    "dkim",
-    "ssl-inspection",
-    "webhook-verification",
-    "dnsbl",
-    "spam-blacklist",
-    "ai-firewall",
-    "subdomain-takeover",
-    "ai-agents"
+    "pay-per-event",
+    "markdown",
+    "clean-html",
+    "readability",
+    "documentation",
+    "structured-metadata",
+    "json-ld",
+    "opengraph",
+    "token-budget",
+    "context-window",
+    "ai-agents",
+    "web-scraper",
+    "turndown"
   ],
-  "author": "meanusarcanus",
+  "author": "Apify & AI Tool Routers",
   "license": "Apache-2.0",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.6.1",
+    "@mozilla/readability": "^0.5.0",
     "apify": "^3.3.0",
     "express": "^4.21.2",
     "ipaddr.js": "^2.2.0",
-    "viem": "^2.23.12",
+    "linkedom": "^0.18.9",
+    "turndown": "^7.2.0",
+    "turndown-plugin-gfm": "^1.0.2",
     "zod": "^3.24.2"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
     "@types/node": "^20.17.24",
+    "@types/turndown": "^5.0.6",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3",
     "vitest": "^3.0.8"

@@ -8,6 +8,28 @@ export interface SsrValidationResult {
   resolvedIps?: string[];
 }
 
+export interface SafeFetchOptions {
+  timeoutMs?: number;
+  maxRedirects?: number;
+  maxSizeBytes?: number;
+  headers?: Record<string, string>;
+}
+
+export type SafeFetchResult =
+  | {
+      success: true;
+      httpStatus: number;
+      finalUrl: string;
+      html: string;
+      contentType: string;
+    }
+  | {
+      success: false;
+      httpStatus?: number;
+      errorCode: string;
+      reason: string;
+    };
+
 const BLOCKED_IPV4_RANGES = new Set([
   "loopback",
   "private",
@@ -72,7 +94,7 @@ export function isIpRestricted(ipString: string): { restricted: boolean; reason?
  */
 export async function validateTargetHost(
   host: string,
-  timeoutMs: number = 3000
+  timeoutMs: number = 2000
 ): Promise<SsrValidationResult> {
   const cleanHost = host.trim().toLowerCase().replace(/^\[|\]$/g, "");
 
@@ -91,7 +113,8 @@ export async function validateTargetHost(
     cleanHost.endsWith(".local") ||
     cleanHost.endsWith(".internal") ||
     cleanHost.endsWith(".lan") ||
-    cleanHost.endsWith(".home.arpa")
+    cleanHost.endsWith(".home.arpa") ||
+    cleanHost === "metadata.google.internal"
   ) {
     return {
       allowed: false,
@@ -144,8 +167,9 @@ export async function validateTargetHost(
       }
 
       // Check errors from c-ares
-      const err = (v4Result.status === "rejected" ? v4Result.reason : null) ||
-                  (v6Result.status === "rejected" ? v6Result.reason : null);
+      const err =
+        (v4Result.status === "rejected" ? v4Result.reason : null) ||
+        (v6Result.status === "rejected" ? v6Result.reason : null);
       throw err || new Error(`No DNS records found for host '${cleanHost}'.`);
     })();
 
@@ -202,4 +226,224 @@ export async function validateTargetHost(
       reason: `DNS lookup failed for '${cleanHost}': ${err.message || String(err)}`
     };
   }
+}
+
+/**
+ * Validates a complete target URL:
+ * - Scheme must be http: or https:
+ * - Host must be valid and pass SSRF firewall checks
+ */
+export async function validateTargetUrl(
+  rawUrl: string,
+  dnsTimeoutMs: number = 2000
+): Promise<{ allowed: boolean; parsedUrl?: URL; errorCode?: string; reason?: string }> {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return {
+      allowed: false,
+      errorCode: "INVALID_URL",
+      reason: `Failed to parse URL '${rawUrl}'. Must be a valid absolute HTTP/HTTPS URL.`
+    };
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return {
+      allowed: false,
+      errorCode: "UNSUPPORTED_PROTOCOL",
+      reason: `Protocol '${parsed.protocol}' is forbidden. Only 'http:' and 'https:' are supported.`
+    };
+  }
+
+  const hostCheck = await validateTargetHost(parsed.hostname, dnsTimeoutMs);
+  if (!hostCheck.allowed) {
+    return {
+      allowed: false,
+      errorCode: hostCheck.errorCode || "SSRF_BLOCKED",
+      reason: hostCheck.reason || "Target host blocked by SSRF firewall."
+    };
+  }
+
+  return { allowed: true, parsedUrl: parsed };
+}
+
+/**
+ * Lightweight, safe HTTP fetch wrapper:
+ * - Strict 4000ms global timeout budget
+ * - Safe redirect following (verifying SSRF on every redirect hop)
+ * - Size limit protection (default 5MB)
+ * - Returns structured error object on any HTTP error, network failure, or timeout
+ * - Never throws unhandled exceptions
+ */
+export async function safeFetch(
+  rawUrl: string,
+  options: SafeFetchOptions = {}
+): Promise<SafeFetchResult> {
+  const timeoutMs = options.timeoutMs ?? 4000;
+  const maxRedirects = options.maxRedirects ?? 5;
+  const maxSizeBytes = options.maxSizeBytes ?? 5 * 1024 * 1024; // 5MB max
+  const startTime = Date.now();
+
+  let currentUrl = rawUrl;
+  let redirectsCount = 0;
+
+  const defaultHeaders: Record<string, string> = {
+    "User-Agent":
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 ApifyBot/1.0 (+https://apify.com)",
+    Accept:
+      "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Cache-Control": "no-cache",
+    Pragma: "no-cache",
+    ...options.headers
+  };
+
+  while (redirectsCount <= maxRedirects) {
+    const elapsed = Date.now() - startTime;
+    const remainingTime = timeoutMs - elapsed;
+
+    if (remainingTime <= 0) {
+      return {
+        success: false,
+        errorCode: "FETCH_TIMEOUT",
+        reason: `Fetch request timed out after ${timeoutMs}ms.`
+      };
+    }
+
+    // SSRF validation before request
+    const validation = await validateTargetUrl(currentUrl, Math.min(2000, remainingTime));
+    if (!validation.allowed) {
+      return {
+        success: false,
+        errorCode: validation.errorCode || "SSRF_BLOCKED",
+        reason: validation.reason || "URL blocked by SSRF firewall."
+      };
+    }
+
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), remainingTime);
+      timer.unref?.();
+
+      let response: Response;
+      try {
+        response = await fetch(currentUrl, {
+          method: "GET",
+          headers: defaultHeaders,
+          redirect: "manual",
+          signal: controller.signal
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+
+      // Check for redirects (301, 302, 303, 307, 308)
+      if (
+        response.status === 301 ||
+        response.status === 302 ||
+        response.status === 303 ||
+        response.status === 307 ||
+        response.status === 308
+      ) {
+        const locationHeader = response.headers.get("location");
+        if (!locationHeader) {
+          return {
+            success: false,
+            httpStatus: response.status,
+            errorCode: "INVALID_REDIRECT",
+            reason: `Target returned ${response.status} redirect without a Location header.`
+          };
+        }
+
+        redirectsCount++;
+        if (redirectsCount > maxRedirects) {
+          return {
+            success: false,
+            httpStatus: response.status,
+            errorCode: "TOO_MANY_REDIRECTS",
+            reason: `Exceeded maximum redirect depth of ${maxRedirects}.`
+          };
+        }
+
+        try {
+          const nextUrl = new URL(locationHeader, currentUrl).toString();
+          currentUrl = nextUrl;
+          continue;
+        } catch {
+          return {
+            success: false,
+            httpStatus: response.status,
+            errorCode: "INVALID_REDIRECT_URL",
+            reason: `Invalid redirect location URL: '${locationHeader}'.`
+          };
+        }
+      }
+
+      // Check HTTP status code
+      if (!response.ok) {
+        return {
+          success: false,
+          httpStatus: response.status,
+          errorCode: `HTTP_${response.status}`,
+          reason: `Target server responded with HTTP status ${response.status} (${response.statusText || "Error"}).`
+        };
+      }
+
+      const contentType = response.headers.get("content-type") || "";
+
+      // Enforce max size reading body
+      const contentLengthHeader = response.headers.get("content-length");
+      if (contentLengthHeader) {
+        const length = parseInt(contentLengthHeader, 10);
+        if (!isNaN(length) && length > maxSizeBytes) {
+          return {
+            success: false,
+            httpStatus: response.status,
+            errorCode: "CONTENT_TOO_LARGE",
+            reason: `Response content-length (${length} bytes) exceeds maximum limit of ${maxSizeBytes} bytes.`
+          };
+        }
+      }
+
+      // Stream / read text safely
+      const html = await response.text();
+      if (html.length > maxSizeBytes) {
+        return {
+          success: false,
+          httpStatus: response.status,
+          errorCode: "CONTENT_TOO_LARGE",
+          reason: `HTML body size (${html.length} chars) exceeds maximum limit of ${maxSizeBytes} bytes.`
+        };
+      }
+
+      return {
+        success: true,
+        httpStatus: response.status,
+        finalUrl: currentUrl,
+        html,
+        contentType
+      };
+    } catch (err: any) {
+      if (err.name === "AbortError" || err.code === "ABORT_ERR") {
+        return {
+          success: false,
+          errorCode: "FETCH_TIMEOUT",
+          reason: `Fetch request timed out after ${timeoutMs}ms.`
+        };
+      }
+
+      return {
+        success: false,
+        errorCode: err.code || "FETCH_FAILED",
+        reason: `Failed to fetch '${currentUrl}': ${err.message || String(err)}`
+      };
+    }
+  }
+
+  return {
+    success: false,
+    errorCode: "TOO_MANY_REDIRECTS",
+    reason: `Exceeded maximum redirect depth of ${maxRedirects}.`
+  };
 }

@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
-  "name": "mcp-technical-verification",
-  "title": "Deterministic Technical Verification MCP Server",
-  "description": "Deterministic technical verification tools for autonomous AI agents (SPF/DMARC/DKIM/MX DNS audits, live SSL/TLS inspection, HTTP webhook probes, DNSBL spam checks, AI bot firewall audits, subdomain takeover scans, and composite health) with sub-500ms warm latency and Pay-Per-Event / x402 Base billing.",
+  "name": "mcp-clean-web-markdown",
+  "title": "Clean Web-to-Markdown & Semantic Metadata MCP Server",
+  "description": "Production-ready, sub-second stateless MCP server for autonomous AI agents. Converts public web pages, documentation, and articles into clean, token-budgeted GitHub-Flavored Markdown, structured metadata (JSON-LD, OpenGraph, outline), and filtered navigation links without headless browser overhead. Uses Apify Standby & Pay-Per-Event.",
   "version": "1.0",
   "meta": {
     "templateId": "ts-start"
@@ -10,6 +10,5 @@
   "dockerfile": "../Dockerfile",
   "usesStandbyMode": true,
   "webServerMcpPath": "/mcp",
-  "input": "./input_schema.json",
-  "output": "./output_schema.json"
+  "input": "./input_schema.json"
 }

@@ -1,85 +1,63 @@
 {
-  "title": "Deterministic Technical Verification MCP Server Input",
+  "title": "Clean Web-to-Markdown & Semantic Metadata MCP Server Input",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
-    "action": {
-      "title": "Action / Tool to execute (fallback mode)",
+    "url": {
+      "title": "Target Web Page / Article / Documentation URL",
       "type": "string",
-      "description": "Select tool to execute in single-run fallback mode. In Standby mode, tools are invoked automatically via the /mcp endpoint.",
+      "description": "Public HTTP/HTTPS URL of the web page, documentation article, or blog post to process.",
+      "editor": "textfield",
+      "prefill": "https://example.com"
+    },
+    "mode": {
+      "title": "Execution Tool / Mode (Single-Run Fallback)",
+      "type": "string",
+      "description": "Tool to execute in single-run fallback mode. When running in Standby mode, tools are invoked dynamically via the Streamable HTTP /mcp endpoint.",
       "editor": "select",
-      "default": "health",
+      "default": "extract_clean_markdown",
       "enum": [
-        "health",
-        "audit_domain_email_security",
-        "inspect_ssl_certificate",
-        "verify_webhook_endpoint",
-        "check_dnsbl_spam_blacklists",
-        "audit_ai_crawler_firewall",
-        "detect_subdomain_takeover",
-        "audit_complete_infrastructure_health"
+        "extract_clean_markdown",
+        "extract_structured_metadata",
+        "extract_clean_links"
       ]
     },
-    "domain": {
-      "title": "Target Domain",
-      "type": "string",
-      "description": "Domain to audit for email security, AI firewall, takeover, or composite health. E.g. 'google.com'",
-      "editor": "textfield",
-      "prefill": "google.com"
-    },
-    "target": {
-      "title": "Target IP or Domain (DNSBL Check)",
-      "type": "string",
-      "description": "IPv4 address or domain to check against 10+ spam blacklists. E.g. '8.8.8.8' or 'mail.example.com'",
-      "editor": "textfield",
-      "prefill": "8.8.8.8"
-    },
-    "dkimSelectors": {
-      "title": "DKIM Selectors",
-      "type": "array",
-      "description": "Optional DKIM selector prefixes to test (e.g. ['google', 'default', 'k1'])",
-      "editor": "json",
-      "prefill": ["google", "default"]
-    },
-    "hostname": {
-      "title": "Target Hostname",
-      "type": "string",
-      "description": "Hostname for SSL/TLS certificate inspection. E.g. 'cloudflare.com'",
-      "editor": "textfield",
-      "prefill": "cloudflare.com"
-    },
-    "port": {
-      "title": "TLS Port",
+    "maxChars": {
+      "title": "Max Characters (Token Budget)",
       "type": "integer",
-      "description": "Port for SSL/TLS inspection (default: 443)",
+      "description": "Maximum character limit for the extracted Markdown to prevent LLM context-window overflow (applicable to extract_clean_markdown).",
       "editor": "number",
-      "default": 443
+      "default": 12000,
+      "minimum": 500,
+      "maximum": 100000
     },
-    "url": {
-      "title": "Webhook / API URL",
-      "type": "string",
-      "description": "Public URL to probe for reachability, TTFB latency, and security headers. E.g. 'https://httpbin.org/get'",
-      "editor": "textfield",
-      "prefill": "https://httpbin.org/get"
-    },
-    "webhookUrl": {
-      "title": "Composite Health Webhook URL",
-      "type": "string",
-      "description": "Optional webhook endpoint for composite health check (defaults to https://${domain})",
-      "editor": "textfield"
-    },
-    "expectedStatus": {
-      "title": "Expected HTTP Status",
-      "type": "integer",
-      "description": "Expected status code for webhook verification (default: 200)",
-      "editor": "number",
-      "default": 200
-    },
-    "verbose": {
-      "title": "Verbose Telemetry",
+    "includeLinks": {
+      "title": "Include Hyperlinks in Markdown",
       "type": "boolean",
-      "description": "Return extended diagnostic data (certificate chain, raw headers). Default is false for token compression.",
+      "description": "Whether to preserve inline hyperlinks in the Markdown output. Set false (default) to minimize token consumption and eliminate reference bloat.",
       "default": false
+    },
+    "filterScope": {
+      "title": "Link Filter Scope",
+      "type": "string",
+      "description": "Filter scope for extracted links: 'all', 'internal' (same domain/subdomains), or 'external' (applicable to extract_clean_links).",
+      "editor": "select",
+      "default": "all",
+      "enum": [
+        "all",
+        "internal",
+        "external"
+      ]
+    },
+    "limit": {
+      "title": "Max Links Limit",
+      "type": "integer",
+      "description": "Maximum number of clean deduplicated links to return (applicable to extract_clean_links).",
+      "editor": "number",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 200
     }
-  }
+  },
+  "required": ["url"]
 }

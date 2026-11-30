@@ -10,28 +10,17 @@ startCommand:
     properties:
       APIFY_TOKEN:
         type: "string"
-        description: "Apify API Token for Bearer authentication (optional if using x402 on Base)"
-      MERCHANT_WALLET_ADDRESS:
-        type: "string"
-        description: "Merchant wallet address on Base for receiving x402 USDC micropayments"
+        description: "Apify API Token for Bearer authentication"
   command: "node"
   args:
     - "dist/main.js"
 
-remoteUrl: "https://meanusarcanus--mcp-technical-verification.apify.actor/mcp"
+remoteUrl: "https://mcp-clean-web-markdown.apify.actor/mcp"
 
 tools:
-  - name: "audit_domain_email_security"
-    description: "Deterministically audits live DNS records (SPF, DMARC, DKIM, MX) for email spoofing vulnerabilities and deliverability readiness."
-  - name: "inspect_ssl_certificate"
-    description: "Opens a live TLS handshake to inspect SSL certificate validity, days until expiration, and cipher suites."
-  - name: "verify_webhook_endpoint"
-    description: "Probes public HTTP endpoints from an external vantage point for TTFB latency, status codes, and security headers."
-  - name: "check_dnsbl_spam_blacklists"
-    description: "Queries target IP or domain across 10+ real-time DNSBL spam blacklists to evaluate sender reputation."
-  - name: "audit_ai_crawler_firewall"
-    description: "Audits a website's robots.txt and HTTP headers for AI scraping permissions (GPTBot, ClaudeBot, PerplexityBot)."
-  - name: "detect_subdomain_takeover"
-    description: "Inspects DNS CNAME records for dangling cloud provider endpoints susceptible to subdomain takeover."
-  - name: "audit_complete_infrastructure_health"
-    description: "Composite multi-vector technical health audit bundling DNS, SSL, and HTTP reachability into a 0-100 score."
+  - name: "extract_clean_markdown"
+    description: "Fetches a public web page, documentation page, or article and converts its main content into clean, noise-free GitHub-Flavored Markdown with code blocks and tables preserved."
+  - name: "extract_structured_metadata"
+    description: "Extracts structured semantic metadata from a URL including JSON-LD / Schema.org objects, OpenGraph tags, Twitter cards, canonical URL, language, and heading outline (H1-H3)."
+  - name: "extract_clean_links"
+    description: "Extracts and deduplicates clean, categorized outbound and internal navigation links (with anchor text) from a public web page while filtering out tracking parameters and boilerplate clutter."

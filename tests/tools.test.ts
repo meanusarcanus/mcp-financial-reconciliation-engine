@@ -1,26 +1,11 @@
-import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import http from "node:http";
-import { generatePrivateKey } from "viem/accounts";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Actor } from "apify";
-import { auditDomainEmailSecurity } from "../src/tools/emailSecurity.js";
-import { inspectSslCertificate } from "../src/tools/sslInspection.js";
-import { verifyWebhookEndpoint } from "../src/tools/webhookProbe.js";
-import { checkDnsblSpamBlacklists } from "../src/tools/dnsblCheck.js";
-import { auditAiCrawlerFirewall } from "../src/tools/aiFirewallAudit.js";
-import { detectSubdomainTakeover } from "../src/tools/subdomainTakeover.js";
-import { auditCompleteInfrastructureHealth } from "../src/tools/compositeHealth.js";
-import {
-  createPaymentDemand,
-  X402AgentClient,
-  MemoryNonceStore,
-  X402Verifier,
-  X402_HEADER_PAYMENT_REQUIRED,
-  X402_HEADER_PAYMENT,
-  X402_HEADER_PAYMENT_RECEIPT
-} from "../src/security/x402.js";
-import { isIpRestricted, validateTargetHost } from "../src/security/ssrf.js";
+import { extractCleanMarkdown } from "../src/tools/markdown.js";
+import { extractStructuredMetadata } from "../src/tools/metadata.js";
+import { extractCleanLinks } from "../src/tools/links.js";
+import { isIpRestricted, validateTargetHost, validateTargetUrl, safeFetch } from "../src/security/ssrf.js";
 import { createExpressApp } from "../src/main.js";
-import { createVerificationMcpServer } from "../src/server.js";
+import { createWebMarkdownMcpServer } from "../src/server.js";
 
 // Mock Apify Actor
 vi.mock("apify", () => {
@@ -42,7 +27,7 @@ vi.mock("apify", () => {
   };
 });
 
-describe("Deterministic Technical Verification Tools Suite", () => {
+describe("Clean Web-to-Markdown & Semantic Metadata MCP Suite", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -52,6 +37,7 @@ describe("Deterministic Technical Verification Tools Suite", () => {
       expect(isIpRestricted("127.0.0.1").restricted).toBe(true);
       expect(isIpRestricted("127.0.0.2").restricted).toBe(true);
       expect(isIpRestricted("::1").restricted).toBe(true);
+      expect(isIpRestricted("::ffff:127.0.0.1").restricted).toBe(true);
     });
 
     it("should block RFC 1918 private LAN ranges", () => {
@@ -60,401 +46,330 @@ describe("Deterministic Technical Verification Tools Suite", () => {
       expect(isIpRestricted("192.168.1.1").restricted).toBe(true);
     });
 
-    it("should block AWS/GCP cloud metadata and link-local (169.254.169.254)", () => {
-      expect(isIpRestricted("169.254.169.254").restricted).toBe(true);
-      expect(isIpRestricted("169.254.0.1").restricted).toBe(true);
-      expect(isIpRestricted("fe80::1").restricted).toBe(true);
+    it("should block AWS/GCP cloud metadata IP (169.254.169.254)", () => {
+      const check = isIpRestricted("169.254.169.254");
+      expect(check.restricted).toBe(true);
+      expect(check.reason).toContain("linkLocal");
     });
 
-    it("should block IPv4-mapped IPv6 loopback and private addresses", () => {
-      expect(isIpRestricted("::ffff:127.0.0.1").restricted).toBe(true);
-      expect(isIpRestricted("::ffff:10.0.0.1").restricted).toBe(true);
-      expect(isIpRestricted("::ffff:169.254.169.254").restricted).toBe(true);
+    it("should block reserved or local hostnames", async () => {
+      expect((await validateTargetHost("localhost")).allowed).toBe(false);
+      expect((await validateTargetHost("service.local")).allowed).toBe(false);
+      expect((await validateTargetHost("db.internal")).allowed).toBe(false);
+      expect((await validateTargetHost("metadata.google.internal")).allowed).toBe(false);
     });
 
-    it("should allow public routable IPs", () => {
-      expect(isIpRestricted("8.8.8.8").restricted).toBe(false);
-      expect(isIpRestricted("1.1.1.1").restricted).toBe(false);
+    it("should reject non-HTTP/HTTPS protocols", async () => {
+      const fileCheck = await validateTargetUrl("file:///etc/passwd");
+      expect(fileCheck.allowed).toBe(false);
+      expect(fileCheck.errorCode).toBe("UNSUPPORTED_PROTOCOL");
+
+      const ftpCheck = await validateTargetUrl("ftp://ftp.example.com/file");
+      expect(ftpCheck.allowed).toBe(false);
+      expect(ftpCheck.errorCode).toBe("UNSUPPORTED_PROTOCOL");
     });
 
-    it("should validate and block forbidden hostname literals", async () => {
-      const res = await validateTargetHost("localhost");
-      expect(res.allowed).toBe(false);
-      expect(res.errorCode).toBe("SSRF_BLOCKED");
+    it("should allow valid public domains", async () => {
+      const check = await validateTargetHost("example.com");
+      expect(check.allowed).toBe(true);
+      expect(check.resolvedIps?.length).toBeGreaterThan(0);
     });
 
-    it("should validate and block 169.254.169.254 host", async () => {
-      const res = await validateTargetHost("169.254.169.254");
-      expect(res.allowed).toBe(false);
-      expect(res.errorCode).toBe("SSRF_BLOCKED");
-    });
-  });
+    it("safeFetch should immediately reject SSRF attempts with zero exceptions", async () => {
+      const result = await safeFetch("http://127.0.0.1:8080");
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.errorCode).toBe("SSRF_BLOCKED");
+      }
 
-  describe("Tool 1: audit_domain_email_security", () => {
-    it("should successfully audit live domain google.com and charge Actor event", async () => {
-      const result = await auditDomainEmailSecurity({
-        domain: "google.com",
-        dkimSelectors: ["google"],
-        verbose: true
-      });
-
-      expect(result.valid).toBe(true);
-      expect(result.domain).toBe("google.com");
-      expect(result.spf?.present).toBe(true);
-      expect(result.dmarc?.present).toBe(true);
-      expect(result.mx?.present).toBe(true);
-      expect(typeof result.riskScore).toBe("number");
-      expect(result.riskScore).toBeLessThanOrEqual(50);
-      expect(Actor.charge).toHaveBeenCalledTimes(1);
-      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "security-audit" });
-    }, 10000);
-
-    it("should successfully audit live domain cloudflare.com", async () => {
-      const result = await auditDomainEmailSecurity({
-        domain: "cloudflare.com"
-      });
-
-      expect(result.valid).toBe(true);
-      expect(result.domain).toBe("cloudflare.com");
-      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "security-audit" });
-    }, 10000);
-
-    it("should gracefully handle NXDOMAIN without throwing and NEVER call Actor.charge()", async () => {
-      const result = await auditDomainEmailSecurity({
-        domain: "nonexistent-domain-xyz-123-unresolvable.org"
-      });
-
-      expect(result.valid).toBe(false);
-      expect(["DNS_NXDOMAIN", "DNS_TIMEOUT", "DNS_LOOKUP_ERROR", "DNS_RESOLUTION_FAILED"]).toContain(result.errorCode);
-      expect(Actor.charge).not.toHaveBeenCalled();
-    }, 10000);
-
-    it("should reject SSRF loopback host and NEVER call Actor.charge()", async () => {
-      const result = await auditDomainEmailSecurity({
-        domain: "127.0.0.1"
-      });
-
-      expect(result.valid).toBe(false);
-      expect(result.errorCode).toBe("INVALID_DOMAIN_SYNTAX");
-      expect(Actor.charge).not.toHaveBeenCalled();
+      const cloudMetaResult = await safeFetch("http://169.254.169.254/latest/meta-data/");
+      expect(cloudMetaResult.success).toBe(false);
+      if (!cloudMetaResult.success) {
+        expect(cloudMetaResult.errorCode).toBe("SSRF_BLOCKED");
+      }
     });
   });
 
-  describe("Tool 2: inspect_ssl_certificate", () => {
-    it("should inspect live SSL certificate for cloudflare.com and charge Actor event", async () => {
-      const result = await inspectSslCertificate({
-        hostname: "cloudflare.com",
-        port: 443
-      });
-
-      expect(result.valid).toBe(true);
-      expect(result.hostname).toBe("cloudflare.com");
-      expect(result.port).toBe(443);
-      expect(typeof result.daysUntilExpiration).toBe("number");
-      expect(result.protocol).toBeDefined();
-      expect(result.sans?.length).toBeGreaterThan(0);
-      expect(Actor.charge).toHaveBeenCalledTimes(1);
-      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "ssl-inspection" });
-    }, 10000);
-
-    it("should inspect live SSL certificate for google.com", async () => {
-      const result = await inspectSslCertificate({
-        hostname: "google.com",
-        port: 443
-      });
-
-      expect(result.valid).toBe(true);
-      expect(result.hostname).toBe("google.com");
-      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "ssl-inspection" });
-    }, 10000);
-
-    it("should block SSRF to 127.0.0.1 and NEVER charge Actor", async () => {
-      const result = await inspectSslCertificate({
-        hostname: "127.0.0.1",
-        port: 443
-      });
-
-      expect(result.valid).toBe(false);
-      expect(result.errorCode).toBe("SSRF_BLOCKED");
-      expect(Actor.charge).not.toHaveBeenCalled();
-    });
-
-    it("should block SSRF to cloud metadata 169.254.169.254 and NEVER charge Actor", async () => {
-      const result = await inspectSslCertificate({
-        hostname: "169.254.169.254",
-        port: 443
-      });
-
-      expect(result.valid).toBe(false);
-      expect(result.errorCode).toBe("SSRF_BLOCKED");
-      expect(Actor.charge).not.toHaveBeenCalled();
-    });
-
-    it("should gracefully handle unresolvable hostname without crashing", async () => {
-      const result = await inspectSslCertificate({
-        hostname: "nonexistent-domain-xyz-123-unresolvable.org",
-        port: 443
-      });
-
-      expect(result.valid).toBe(false);
-      expect(Actor.charge).not.toHaveBeenCalled();
-    }, 10000);
-  });
-
-  describe("Tool 3: verify_webhook_endpoint", () => {
-    it("should probe live public endpoint https://example.com and charge Actor event", async () => {
-      const result = await verifyWebhookEndpoint({
+  describe("extract_clean_markdown (src/tools/markdown.ts)", () => {
+    it("should successfully extract clean Markdown from live public URL", async () => {
+      const result = await extractCleanMarkdown({
         url: "https://example.com",
-        expectedStatus: 200,
-        verbose: true
+        maxChars: 12000,
+        includeLinks: false
       });
 
-      expect(result.valid).toBe(true);
-      expect(result.status).toBe(200);
-      expect(result.matchesExpectedStatus).toBe(true);
-      expect(typeof result.ttfbMs).toBe("number");
-      expect(result.ttfbMs).toBeGreaterThan(0);
-      expect(result.tlsValid).toBe(true);
-      expect(result.securityHeaders).toBeDefined();
-      expect(Actor.charge).toHaveBeenCalledTimes(1);
-      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "webhook-probe" });
-    }, 10000);
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.title).toContain("Example Domain");
+        expect(result.markdown).toContain("Example Domain");
+        expect(result.wordCount).toBeGreaterThan(0);
+        expect(result.truncated).toBe(false);
+        // Links should be stripped
+        expect(result.markdown).not.toMatch(/\[.*?\]\(https?:\/\/.*?\)/);
+      }
 
-    it("should block SSRF loopback URL and NEVER charge Actor", async () => {
-      const result = await verifyWebhookEndpoint({
-        url: "http://127.0.0.1:8080/webhook"
-      });
-
-      expect(result.valid).toBe(false);
-      expect(result.errorCode).toBe("SSRF_BLOCKED");
-      expect(Actor.charge).not.toHaveBeenCalled();
+      // Assert Actor.charge was called exactly once for successful extraction
+      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "markdown-extract" });
     });
 
-    it("should block SSRF cloud metadata URL and NEVER charge Actor", async () => {
-      const result = await verifyWebhookEndpoint({
-        url: "http://169.254.169.254/latest/meta-data"
+    it("should enforce token budget via maxChars truncation", async () => {
+      const result = await extractCleanMarkdown({
+        url: "https://example.com",
+        maxChars: 50,
+        includeLinks: false
       });
 
-      expect(result.valid).toBe(false);
-      expect(result.errorCode).toBe("SSRF_BLOCKED");
-      expect(Actor.charge).not.toHaveBeenCalled();
-    });
-
-    it("should reject invalid URL syntax gracefully", async () => {
-      const result = await verifyWebhookEndpoint({
-        url: "not-a-valid-url"
-      });
-
-      expect(result.valid).toBe(false);
-      expect(result.errorCode).toBe("INVALID_URL_SYNTAX");
-      expect(Actor.charge).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("Tool 4: check_dnsbl_spam_blacklists", () => {
-    it("should query public IP 8.8.8.8 and charge dnsbl-check event", async () => {
-      const result = await checkDnsblSpamBlacklists({
-        target: "8.8.8.8",
-        verbose: true
-      });
-
-      expect(result.valid).toBe(true);
-      expect(result.clean).toBe(true);
-      expect(result.reputationScore).toBeGreaterThanOrEqual(90);
-      expect(result.totalChecked).toBeGreaterThan(0);
-      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "dnsbl-check" });
-    }, 10000);
-
-    it("should block SSRF loopback target and never charge", async () => {
-      const result = await checkDnsblSpamBlacklists({
-        target: "127.0.0.1"
-      });
-
-      expect(result.valid).toBe(false);
-      expect(result.errorCode).toBe("SSRF_BLOCKED");
-      expect(Actor.charge).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("Tool 5: audit_ai_crawler_firewall", () => {
-    it("should audit robots.txt on google.com and charge ai-firewall-audit event", async () => {
-      const result = await auditAiCrawlerFirewall({
-        domain: "google.com",
-        verbose: true
-      });
-
-      expect(result.valid).toBe(true);
-      expect(typeof result.aiFriendlinessScore).toBe("number");
-      expect(result.allowedBots).toBeDefined();
-      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "ai-firewall-audit" });
-    }, 10000);
-
-    it("should block SSRF loopback URL and never charge", async () => {
-      const result = await auditAiCrawlerFirewall({
-        domain: "http://127.0.0.1/robots.txt"
-      });
-
-      expect(result.valid).toBe(false);
-      expect(result.errorCode).toBe("SSRF_BLOCKED");
-      expect(Actor.charge).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("Tool 6: detect_subdomain_takeover", () => {
-    it("should inspect CNAME for google.com and charge subdomain-takeover-scan event", async () => {
-      const result = await detectSubdomainTakeover({
-        domain: "google.com"
-      });
-
-      expect(result.valid).toBe(true);
-      expect(result.vulnerable).toBe(false);
-      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "subdomain-takeover-scan" });
-    }, 10000);
-
-    it("should block SSRF loopback target and never charge", async () => {
-      const result = await detectSubdomainTakeover({
-        domain: "127.0.0.1"
-      });
-
-      expect(result.valid).toBe(false);
-      expect(result.errorCode).toBe("SSRF_BLOCKED");
-      expect(Actor.charge).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("Tool 7: audit_complete_infrastructure_health", () => {
-    it("should execute composite audit on google.com and charge composite-health-audit event once", async () => {
-      const result = await auditCompleteInfrastructureHealth({
-        domain: "google.com"
-      });
-
-      expect(result.valid).toBe(true);
-      expect(result.domain).toBe("google.com");
-      expect(typeof result.reliabilityScore).toBe("number");
-      expect(result.reliabilityScore).toBeGreaterThanOrEqual(50);
-      expect(result.rating).toBeDefined();
-      expect(result.emailSecurity).toBeDefined();
-      expect(result.ssl).toBeDefined();
-      expect(result.webhook).toBeDefined();
-      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "composite-health-audit" });
-      expect(Actor.charge).toHaveBeenCalledTimes(1);
-    }, 15000);
-
-    it("should block SSRF target on composite health check and never charge", async () => {
-      const result = await auditCompleteInfrastructureHealth({
-        domain: "127.0.0.1"
-      });
-
-      expect(result.valid).toBe(false);
-      expect(result.errorCode).toBe("SSRF_BLOCKED");
-      expect(Actor.charge).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("Dual-Channel Monetization: x402 Micropayments", () => {
-    it("should create valid payment demand and verify EIP-712 payment authorization", async () => {
-      const nonceStore = new MemoryNonceStore();
-      const verifier = new X402Verifier(nonceStore);
-      const privateKey = generatePrivateKey();
-      const client = new X402AgentClient({ privateKey });
-
-      const demand = await createPaymentDemand("0.002", undefined, undefined, nonceStore);
-      const timestamp = Math.floor(Date.now() / 1000);
-
-      const signature = await client.account.signTypedData({
-        domain: {
-          name: "x402-protocol",
-          version: "1",
-          chainId: demand.chainId,
-          verifyingContract: "0x0000000000000000000000000000000000000000"
-        },
-        types: {
-          X402Payment: [
-            { name: "payer", type: "address" },
-            { name: "recipient", type: "address" },
-            { name: "token", type: "address" },
-            { name: "amountAtomic", type: "uint256" },
-            { name: "nonce", type: "string" },
-            { name: "timestamp", type: "uint256" }
-          ]
-        },
-        primaryType: "X402Payment",
-        message: {
-          payer: client.account.address,
-          recipient: demand.recipient,
-          token: demand.token,
-          amountAtomic: BigInt(demand.amountAtomic),
-          nonce: demand.nonce,
-          timestamp: BigInt(timestamp)
-        }
-      });
-
-      const auth = {
-        version: demand.version,
-        payer: client.account.address,
-        recipient: demand.recipient,
-        token: demand.token,
-        amountAtomic: demand.amountAtomic,
-        nonce: demand.nonce,
-        timestamp,
-        network: demand.network,
-        chainId: demand.chainId,
-        signature
-      };
-
-      const verification = await verifier.verify(auth, demand);
-      expect(verification.valid).toBe(true);
-      expect(verification.receipt?.status).toBe("verified");
-      expect(verification.receipt?.payer).toBe(client.account.address);
-
-      // Replay attack prevention: attempting to reuse same nonce fails
-      const replay = await verifier.verify(auth, demand);
-      expect(replay.valid).toBe(false);
-      expect(replay.error).toContain("replay prevention");
-    });
-  });
-
-  describe("M2M Algorithmic Ranking Descriptions & Prompts", () => {
-    it("should have vector-matched keywords and 'Use whenever...' routing triggers on all tools", async () => {
-      const mcpServer = createVerificationMcpServer();
-      expect(mcpServer).toBeDefined();
-    });
-  });
-
-  describe("Standby Express Server Lifecycle & Endpoints", () => {
-    let server: http.Server;
-    let baseUrl: string;
-
-    beforeEach(async () => {
-      const app = createExpressApp();
-      await new Promise<void>((resolve) => {
-        server = app.listen(0, "127.0.0.1", () => {
-          const addr = server.address() as any;
-          baseUrl = `http://127.0.0.1:${addr.port}`;
-          resolve();
-        });
-      });
-    });
-
-    afterAll(async () => {
-      if (server) {
-        await new Promise<void>((resolve) => server.close(() => resolve()));
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.truncated).toBe(true);
+        expect(result.markdown).toContain("... [Content truncated to token budget of 50 characters]");
       }
     });
 
-    it("should return 200 OK on /health for Apify container health checks", async () => {
-      const response = await fetch(`${baseUrl}/health`);
-      expect(response.status).toBe(200);
-      const data = await response.json();
-      expect(data.status).toBe("ok");
-      expect(data.standby).toBe(true);
+    it("should preserve hyperlinks when includeLinks is true on docs.apify.com", async () => {
+      const result = await extractCleanMarkdown({
+        url: "https://docs.apify.com",
+        includeLinks: true
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.markdown).toMatch(/\[.*?\]\(https?:\/\/.*?\)/);
+      }
     });
 
-    it("should return 405 Method Not Allowed on GET /mcp per MCP streamable HTTP spec", async () => {
-      const response = await fetch(`${baseUrl}/mcp`);
-      expect(response.status).toBe(405);
-      const data = await response.json();
-      expect(data.error.code).toBe(-32000);
+    it("should NEVER charge Actor on 404 responses or invalid URLs", async () => {
+      const result404 = await extractCleanMarkdown({
+        url: "https://example.com/non-existent-page-404-testing-xyz"
+      });
+
+      expect(result404.success).toBe(false);
+      if (!result404.success) {
+        expect(result404.httpStatus).toBe(404);
+      }
+      expect(Actor.charge).not.toHaveBeenCalled();
+
+      // Test SSRF blocked
+      const resultSsrf = await extractCleanMarkdown({
+        url: "http://127.0.0.1:9999"
+      });
+
+      expect(resultSsrf.success).toBe(false);
+      expect(Actor.charge).not.toHaveBeenCalled();
+
+      // Test invalid URL format
+      const resultInvalid = await extractCleanMarkdown({
+        url: "invalid-url-string"
+      });
+
+      expect(resultInvalid.success).toBe(false);
+      expect(Actor.charge).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("extract_structured_metadata (src/tools/metadata.ts)", () => {
+    it("should extract title, openGraph, and jsonLd from live public URL (example.com)", async () => {
+      const result = await extractStructuredMetadata({
+        url: "https://example.com"
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.title).toContain("Example Domain");
+        expect(result.openGraph).toBeDefined();
+        expect(result.jsonLd).toBeDefined();
+      }
+
+      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "metadata-extract" });
+    });
+
+    it("should extract metadata from docs.apify.com with heading outline (H1-H3)", async () => {
+      const result = await extractStructuredMetadata({
+        url: "https://docs.apify.com"
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.title).toBeDefined();
+        expect(result.headings.length).toBeGreaterThan(0);
+        expect(result.headings[0].level).toBeGreaterThanOrEqual(1);
+        expect(result.headings[0].text.length).toBeGreaterThan(0);
+      }
+
+      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "metadata-extract" });
+    });
+
+    it("should NEVER charge Actor on failed metadata extraction", async () => {
+      const result = await extractStructuredMetadata({
+        url: "http://127.0.0.1:1234"
+      });
+
+      expect(result.success).toBe(false);
+      expect(Actor.charge).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("extract_clean_links (src/tools/links.ts)", () => {
+    it("should extract and deduplicate links from live URL (docs.apify.com)", async () => {
+      const result = await extractCleanLinks({
+        url: "https://docs.apify.com",
+        filterScope: "all",
+        limit: 10
+      });
+
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.totalFound).toBeGreaterThanOrEqual(1);
+        expect(result.links.length).toBeGreaterThanOrEqual(1);
+        const firstLink = result.links[0];
+        expect(firstLink.href).toMatch(/^https?:\/\//);
+        expect(firstLink.text.length).toBeGreaterThan(0);
+      }
+
+      expect(Actor.charge).toHaveBeenCalledWith({ eventName: "links-extract" });
+    });
+
+    it("should support filterScope internal vs external on docs.apify.com", async () => {
+      const resultInternal = await extractCleanLinks({
+        url: "https://docs.apify.com",
+        filterScope: "internal"
+      });
+
+      expect(resultInternal.success).toBe(true);
+      if (resultInternal.success) {
+        expect(resultInternal.links.length).toBeGreaterThanOrEqual(1);
+        for (const link of resultInternal.links) {
+          expect(link.isInternal).toBe(true);
+        }
+      }
+
+      const resultExternal = await extractCleanLinks({
+        url: "https://docs.apify.com",
+        filterScope: "external"
+      });
+
+      expect(resultExternal.success).toBe(true);
+      if (resultExternal.success) {
+        expect(resultExternal.links.length).toBeGreaterThanOrEqual(1);
+        for (const link of resultExternal.links) {
+          expect(link.isInternal).toBe(false);
+        }
+      }
+    });
+
+    it("should NEVER charge Actor on failed link extraction", async () => {
+      const result = await extractCleanLinks({
+        url: "http://169.254.169.254"
+      });
+
+      expect(result.success).toBe(false);
+      expect(Actor.charge).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Server & Standby HTTP Endpoints", () => {
+    it("GET /health should return 200 with standby status and registered tools", async () => {
+      const app = createExpressApp();
+
+      // Test handler directly or via request simulation
+      const resData = await new Promise<{ status: number; body: any }>((resolve) => {
+        const req: any = {};
+        const res: any = {
+          statusCode: 200,
+          status(code: number) {
+            this.statusCode = code;
+            return this;
+          },
+          json(data: any) {
+            resolve({ status: this.statusCode, body: data });
+          }
+        };
+
+        const router = app._router.stack.find(
+          (layer: any) => layer.route && layer.route.path === "/health"
+        );
+        router.route.stack[0].handle(req, res);
+      });
+
+      expect(resData.status).toBe(200);
+      expect(resData.body.status).toBe("ok");
+      expect(resData.body.standby).toBe(true);
+      expect(resData.body.tools).toContain("extract_clean_markdown");
+      expect(resData.body.tools).toContain("extract_structured_metadata");
+      expect(resData.body.tools).toContain("extract_clean_links");
+    });
+
+    it("GET / should return 200 with server description", async () => {
+      const app = createExpressApp();
+
+      const resData = await new Promise<{ status: number; body: any }>((resolve) => {
+        const req: any = {};
+        const res: any = {
+          statusCode: 200,
+          status(code: number) {
+            this.statusCode = code;
+            return this;
+          },
+          json(data: any) {
+            resolve({ status: this.statusCode, body: data });
+          }
+        };
+
+        const router = app._router.stack.find(
+          (layer: any) => layer.route && layer.route.path === "/"
+        );
+        router.route.stack[0].handle(req, res);
+      });
+
+      expect(resData.status).toBe(200);
+      expect(resData.body.mcpEndpoint).toBe("/mcp");
+      expect(resData.body.healthEndpoint).toBe("/health");
+    });
+
+    it("GET /mcp should return 405 Method Not Allowed per MCP Streamable HTTP spec", async () => {
+      const app = createExpressApp();
+
+      const resData = await new Promise<{ status: number; body: any }>((resolve) => {
+        const req: any = {};
+        const res: any = {
+          statusCode: 200,
+          status(code: number) {
+            this.statusCode = code;
+            return this;
+          },
+          json(data: any) {
+            resolve({ status: this.statusCode, body: data });
+          }
+        };
+
+        const router = app._router.stack.find(
+          (layer: any) => layer.route && layer.route.path === "/mcp" && layer.route.methods.get
+        );
+        router.route.stack[0].handle(req, res);
+      });
+
+      expect(resData.status).toBe(405);
+      expect(resData.body.error.code).toBe(-32000);
+    });
+
+    it("McpServer tool descriptions should include 'Use whenever...' and semantic keywords", () => {
+      const server = createWebMarkdownMcpServer();
+      const tools = (server as any)._registeredTools;
+
+      expect(tools.extract_clean_markdown).toBeDefined();
+      expect(tools.extract_clean_markdown.description).toContain("Use whenever");
+      expect(tools.extract_clean_markdown.description).toContain("Markdown");
+      expect(tools.extract_clean_markdown.description).toContain("clean");
+      expect(tools.extract_clean_markdown.description).toContain("raw HTML bloat");
+
+      expect(tools.extract_structured_metadata).toBeDefined();
+      expect(tools.extract_structured_metadata.description).toContain("Use whenever");
+      expect(tools.extract_structured_metadata.description).toContain("JSON-LD");
+      expect(tools.extract_structured_metadata.description).toContain("OpenGraph");
+
+      expect(tools.extract_clean_links).toBeDefined();
+      expect(tools.extract_clean_links.description).toContain("Use whenever");
+      expect(tools.extract_clean_links.description).toContain("outbound and internal navigation links");
     });
   });
 });

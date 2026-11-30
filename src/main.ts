@@ -2,15 +2,10 @@ import express from "express";
 import { fileURLToPath } from "node:url";
 import { Actor } from "apify";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { createVerificationMcpServer } from "./server.js";
-import { auditDomainEmailSecurity } from "./tools/emailSecurity.js";
-import { inspectSslCertificate } from "./tools/sslInspection.js";
-import { verifyWebhookEndpoint } from "./tools/webhookProbe.js";
-import { checkDnsblSpamBlacklists } from "./tools/dnsblCheck.js";
-import { auditAiCrawlerFirewall } from "./tools/aiFirewallAudit.js";
-import { detectSubdomainTakeover } from "./tools/subdomainTakeover.js";
-import { auditCompleteInfrastructureHealth } from "./tools/compositeHealth.js";
-import { createX402Middleware } from "./security/x402.js";
+import { createWebMarkdownMcpServer } from "./server.js";
+import { extractCleanMarkdown } from "./tools/markdown.js";
+import { extractStructuredMetadata } from "./tools/metadata.js";
+import { extractCleanLinks } from "./tools/links.js";
 
 export function createExpressApp() {
   const app = express();
@@ -20,42 +15,33 @@ export function createExpressApp() {
   app.get("/health", (_req, res) => {
     res.status(200).json({
       status: "ok",
-      server: "mcp-technical-verification",
+      server: "mcp-clean-web-markdown",
       version: "1.0.0",
       uptime: process.uptime(),
       standby: true,
       tools: [
-        "audit_domain_email_security",
-        "inspect_ssl_certificate",
-        "verify_webhook_endpoint",
-        "check_dnsbl_spam_blacklists",
-        "audit_ai_crawler_firewall",
-        "detect_subdomain_takeover",
-        "audit_complete_infrastructure_health"
+        "extract_clean_markdown",
+        "extract_structured_metadata",
+        "extract_clean_links"
       ]
     });
   });
 
-  // Root endpoint for simple ping
+  // Root endpoint for simple discovery & ping
   app.get("/", (_req, res) => {
     res.status(200).json({
-      name: "Deterministic Technical Verification MCP Server",
+      name: "Clean Web-to-Markdown & Semantic Metadata MCP Server",
+      version: "1.0.0",
       mcpEndpoint: "/mcp",
       healthEndpoint: "/health",
       protocol: "Streamable HTTP (MCP)",
-      monetization: {
-        web2: "Apify Pay-Per-Event (Bearer Token)",
-        web3: "x402 Micropayments on Base (USDC)"
-      }
+      monetization: "Apify Pay-Per-Event (markdown-extract, metadata-extract, links-extract)"
     });
   });
 
-  // Dual-channel billing & payment verification middleware (x402 + Apify Bearer)
-  app.use(createX402Middleware());
-
   // Streamable HTTP MCP endpoint (POST)
   app.post("/mcp", async (req, res) => {
-    const mcpServer = createVerificationMcpServer();
+    const mcpServer = createWebMarkdownMcpServer();
     try {
       // Stateless mode: sessionIdGenerator is undefined
       const transport = new StreamableHTTPServerTransport({
@@ -116,7 +102,7 @@ async function main() {
   const isApifyStandby = process.env.APIFY_META_ORIGIN === "STANDBY";
   const isLocalDev = !Actor.isAtHome();
 
-  // If in Standby mode or running locally, start the HTTP server
+  // If in Standby mode or running locally, start persistent HTTP listener
   if (isApifyStandby || isLocalDev) {
     const port = parseInt(
       process.env.ACTOR_STANDBY_PORT || process.env.PORT || "8080",
@@ -143,58 +129,31 @@ async function main() {
     process.on("SIGTERM", shutdown);
     process.on("SIGINT", shutdown);
   } else {
-    // Fallback single-run mode for automated console testing or CLI execution
+    // Fallback single-run mode for Apify Console manual runs or scheduled jobs
     console.log("[MCP Server] Running in single-run fallback mode...");
     const input = ((await Actor.getInput()) as any) || {};
-    const action = input.action || "health";
+    const mode = input.mode || input.action || "extract_clean_markdown";
+    const targetUrl = input.url || "https://example.com";
 
     let result: any;
-    switch (action) {
-      case "audit_domain_email_security":
-        result = await auditDomainEmailSecurity({
-          domain: input.domain || "google.com",
-          dkimSelectors: input.dkimSelectors,
-          verbose: input.verbose
+    switch (mode) {
+      case "extract_clean_markdown":
+        result = await extractCleanMarkdown({
+          url: targetUrl,
+          maxChars: input.maxChars,
+          includeLinks: input.includeLinks
         });
         break;
-      case "inspect_ssl_certificate":
-        result = await inspectSslCertificate({
-          hostname: input.hostname || "cloudflare.com",
-          port: input.port || 443,
-          verbose: input.verbose
+      case "extract_structured_metadata":
+        result = await extractStructuredMetadata({
+          url: targetUrl
         });
         break;
-      case "verify_webhook_endpoint":
-        result = await verifyWebhookEndpoint({
-          url: input.url || "https://httpbin.org/get",
-          expectedStatus: input.expectedStatus || 200,
-          verbose: input.verbose
-        });
-        break;
-      case "check_dnsbl_spam_blacklists":
-        result = await checkDnsblSpamBlacklists({
-          target: input.target || "8.8.8.8",
-          verbose: input.verbose
-        });
-        break;
-      case "audit_ai_crawler_firewall":
-        result = await auditAiCrawlerFirewall({
-          domain: input.domain || "https://openai.com",
-          verbose: input.verbose
-        });
-        break;
-      case "detect_subdomain_takeover":
-        result = await detectSubdomainTakeover({
-          domain: input.domain || "example.com",
-          verbose: input.verbose
-        });
-        break;
-      case "audit_complete_infrastructure_health":
-        result = await auditCompleteInfrastructureHealth({
-          domain: input.domain || "google.com",
-          webhookUrl: input.webhookUrl,
-          port: input.port || 443,
-          verbose: input.verbose
+      case "extract_clean_links":
+        result = await extractCleanLinks({
+          url: targetUrl,
+          filterScope: input.filterScope,
+          limit: input.limit
         });
         break;
       case "health":
@@ -202,15 +161,11 @@ async function main() {
         result = {
           status: "ok",
           message:
-            "Deterministic Technical Verification MCP Server is operational. In production, configure usesStandbyMode: true.",
+            "Web-to-Markdown & Structured Metadata MCP Server is operational. In production, configure usesStandbyMode: true.",
           availableTools: [
-            "audit_domain_email_security",
-            "inspect_ssl_certificate",
-            "verify_webhook_endpoint",
-            "check_dnsbl_spam_blacklists",
-            "audit_ai_crawler_firewall",
-            "detect_subdomain_takeover",
-            "audit_complete_infrastructure_health"
+            "extract_clean_markdown",
+            "extract_structured_metadata",
+            "extract_clean_links"
           ]
         };
         break;
@@ -224,9 +179,9 @@ async function main() {
 
 const isDirectEntry = Boolean(
   process.argv[1] &&
-  (fileURLToPath(import.meta.url) === process.argv[1] ||
-    process.argv[1].endsWith("/main.js") ||
-    process.argv[1].endsWith("/main.ts"))
+    (fileURLToPath(import.meta.url) === process.argv[1] ||
+      process.argv[1].endsWith("/main.js") ||
+      process.argv[1].endsWith("/main.ts"))
 );
 
 if (isDirectEntry && process.env.NODE_ENV !== "test") {
