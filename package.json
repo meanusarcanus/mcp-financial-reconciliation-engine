@@ -14,7 +14,8 @@
     "README.md",
     "LICENSE",
     ".actor",
-    "openapi.json"
+    "openapi.json",
+    "smithery.yaml"
   ],
   "publishConfig": {
     "access": "public"
