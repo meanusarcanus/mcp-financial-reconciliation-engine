@@ -1,6 +1,6 @@
 {
   "name": "mcp-financial-reconciliation-engine",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Production-ready, stateless Model Context Protocol (MCP) server & Apify Actor that performs exact arbitrary-precision invoice auditing, bank-statement-to-invoice reconciliation, and financial schedule calculations for autonomous finance and accounting AI agents",
   "main": "dist/index.js",
   "module": "dist/index.js",
