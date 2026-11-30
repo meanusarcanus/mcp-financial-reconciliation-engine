@@ -11,16 +11,17 @@ startCommand:
       APIFY_TOKEN:
         type: "string"
         description: "Apify API Token for Bearer authentication"
-  command: "node"
+  command: "npx"
   args:
-    - "dist/main.js"
+    - "-y"
+    - "mcp-clean-web-markdown"
 
-remoteUrl: "https://mcp-clean-web-markdown.apify.actor/mcp"
+remoteUrl: "https://meanusarcanus--mcp-clean-web-markdown.apify.actor/mcp"
 
 tools:
   - name: "extract_clean_markdown"
-    description: "Fetches a public web page, documentation page, or article and converts its main content into clean, noise-free GitHub-Flavored Markdown with code blocks and tables preserved."
+    description: "Fetches a public web page, documentation page, or article and converts its main content into clean, noise-free GitHub-Flavored Markdown with code blocks and tables preserved. Use whenever an AI agent needs to read a URL, documentation page, blog post, or reference article without raw HTML bloat or token overflow."
   - name: "extract_structured_metadata"
-    description: "Extracts structured semantic metadata from a URL including JSON-LD / Schema.org objects, OpenGraph tags, Twitter cards, canonical URL, language, and heading outline (H1-H3)."
+    description: "Extracts structured semantic metadata from a URL including JSON-LD / Schema.org objects, OpenGraph tags, Twitter cards, canonical URL, language, and heading outline (H1-H3). Use whenever inspecting page schema, verifying SEO/article metadata, or mapping documentation structure before full extraction."
   - name: "extract_clean_links"
-    description: "Extracts and deduplicates clean, categorized outbound and internal navigation links (with anchor text) from a public web page while filtering out tracking parameters and boilerplate clutter."
+    description: "Extracts and deduplicates clean, categorized outbound and internal navigation links (with anchor text) from a public web page while filtering out tracking parameters and boilerplate clutter. Use whenever discovering documentation subpages, sitemaps, or outbound references on a site."

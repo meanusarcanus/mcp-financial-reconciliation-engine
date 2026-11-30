@@ -1,8 +1,12 @@
 # Clean Web-to-Markdown & Semantic Metadata MCP Server
 ### High-Performance, Stateless Apify Standby Actor for Autonomous AI Agents
 
-[![Apify Actor](https://img.shields.io/badge/Apify-Standby%20Actor-orange.svg)](https://apify.com)
+[![npm version](https://img.shields.io/npm/v/mcp-clean-web-markdown.svg)](https://www.npmjs.com/package/mcp-clean-web-markdown)
+[![npm downloads](https://img.shields.io/npm/dm/mcp-clean-web-markdown.svg)](https://www.npmjs.com/package/mcp-clean-web-markdown)
+[![Apify Actor](https://img.shields.io/badge/Apify-Standby%20Actor-orange.svg)](https://console.apify.com/actors/kRGA4hqkPEMSW03DQ)
 [![Model Context Protocol](https://img.shields.io/badge/MCP-Streamable%20HTTP-blue.svg)](https://modelcontextprotocol.io)
+[![Smithery](https://img.shields.io/badge/Smithery-Registry%20Ready-purple.svg)](https://smithery.ai)
+[![Glama MCP server](https://img.shields.io/badge/Glama-MCP%20Server-blueviolet.svg)](https://glama.ai/mcp/servers)
 [![Pay-Per-Event](https://img.shields.io/badge/Apify-Pay--Per--Event-green.svg)](#transparent-pricing--zero-charge-policy)
 [![Sub-Second Execution](https://img.shields.io/badge/Execution-%3C300ms%20Lightweight-brightgreen.svg)](#architecture--performance-benchmarks)
 [![Zero-Exception Telemetry](https://img.shields.io/badge/Telemetry-Zero--Exception-brightgreen.svg)](#zero-exception-telemetry--fair-billing)
@@ -257,9 +261,31 @@ If target sites return **HTTP 403, 404, 429, 500**, DNS resolution fails (`NXDOM
 
 ## 🚀 Client Configuration & Integration
 
-### Claude Desktop Integration
+### Option 1: Direct Local / NPM Execution (Stdio)
 
-Add to your `claude_desktop_config.json`:
+Add to your `claude_desktop_config.json` or Cursor MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "clean-web-markdown": {
+      "command": "npx",
+      "args": ["-y", "mcp-clean-web-markdown"]
+    }
+  }
+}
+```
+
+Or install via Smithery CLI:
+```bash
+npx -y @smithery/cli install mcp-clean-web-markdown --client claude
+```
+
+---
+
+### Option 2: Hosted Apify Standby Server (Streamable HTTP)
+
+Connect directly to the persistent, 0ms-cold-start cloud container:
 
 ```json
 {
@@ -269,7 +295,7 @@ Add to your `claude_desktop_config.json`:
       "args": [
         "-y",
         "@modelcontextprotocol/server-streamable-http",
-        "https://mcp-clean-web-markdown.apify.actor/mcp",
+        "https://meanusarcanus--mcp-clean-web-markdown.apify.actor/mcp",
         "--header",
         "Authorization: Bearer YOUR_APIFY_API_TOKEN"
       ]
@@ -278,17 +304,10 @@ Add to your `claude_desktop_config.json`:
 }
 ```
 
-### Cursor IDE Integration
-
-In Cursor **Settings $\to$ Features $\to$ MCP Servers**:
-- **Name:** `clean-web-markdown`
-- **Type:** `command`
-- **Command:** `npx -y @modelcontextprotocol/server-streamable-http https://mcp-clean-web-markdown.apify.actor/mcp --header "Authorization: Bearer YOUR_APIFY_API_TOKEN"`
-
 ### Direct HTTP / Curl Usage (Streamable HTTP)
 
 ```bash
-curl -X POST https://mcp-clean-web-markdown.apify.actor/mcp \
+curl -X POST https://meanusarcanus--mcp-clean-web-markdown.apify.actor/mcp \
   -H "Authorization: Bearer YOUR_APIFY_API_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
@@ -311,8 +330,8 @@ curl -X POST https://mcp-clean-web-markdown.apify.actor/mcp \
 
 ```bash
 # Clone the repository
-git clone https://github.com/apify/mcp-clean-web-markdown.git
-cd mcp-clean-web-markdown
+git clone https://github.com/meanusarcanus/mcp-technical-verification.git
+cd mcp-technical-verification
 
 # Install dependencies
 npm install
@@ -323,7 +342,9 @@ npm test
 # Build production TypeScript output
 npm run build
 
-# Start local server (defaults to port 8080)
+# Start local server with stdio or HTTP
+npx -y mcp-clean-web-markdown
+# or HTTP mode on port 8080:
 PORT=8080 npm start
 ```
 

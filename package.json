@@ -6,6 +6,9 @@
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "type": "module",
+  "bin": {
+    "mcp-clean-web-markdown": "dist/cli.js"
+  },
   "files": [
     "dist",
     "README.md",
@@ -17,8 +20,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/apify/mcp-clean-web-markdown.git"
+    "url": "git+https://github.com/meanusarcanus/mcp-technical-verification.git"
   },
+  "bugs": {
+    "url": "https://github.com/meanusarcanus/mcp-technical-verification/issues"
+  },
+  "homepage": "https://github.com/meanusarcanus/mcp-technical-verification#readme",
   "scripts": {
     "build": "tsc",
     "start": "node dist/main.js",
