@@ -1,6 +1,6 @@
 {
   "name": "mcp-clean-web-markdown",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Production-ready, stateless Model Context Protocol (MCP) server & Apify Actor that converts public web pages, documentation, and articles into clean, token-budgeted Markdown and structured metadata for autonomous AI agents",
   "main": "dist/index.js",
   "module": "dist/index.js",
