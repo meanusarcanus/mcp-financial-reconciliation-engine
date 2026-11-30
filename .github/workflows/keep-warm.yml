@@ -18,7 +18,7 @@ jobs:
           START_TIME=$(date +%s%3N)
           HTTP_RESPONSE=$(curl -s -w "\n%{http_code}" \
             -H "Authorization: Bearer $APIFY_TOKEN" \
-            https://meanusarcanus--mcp-technical-verification.apify.actor/health)
+            https://meanusarcanus--mcp-financial-reconciliation-engine.apify.actor/health)
           END_TIME=$(date +%s%3N)
           LATENCY=$((END_TIME - START_TIME))
           
@@ -50,7 +50,7 @@ jobs:
             -H "Content-Type: application/json" \
             -H "Accept: application/json, text/event-stream" \
             -d '{"jsonrpc":"2.0","id":"keep-warm-probe","method":"tools/list"}' \
-            https://meanusarcanus--mcp-technical-verification.apify.actor/mcp)
+            https://meanusarcanus--mcp-financial-reconciliation-engine.apify.actor/mcp)
           END_TIME=$(date +%s%3N)
           LATENCY=$((END_TIME - START_TIME))
           
