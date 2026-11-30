@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
-  "name": "mcp-clean-web-markdown",
-  "title": "Clean Web-to-Markdown & Semantic Metadata MCP Server",
-  "description": "Sub-second stateless MCP server converting web pages, documentation, and articles into clean, token-budgeted Markdown, structured metadata (JSON-LD, OpenGraph), and filtered links without headless browser overhead. Features Apify Standby and Pay-Per-Event.",
+  "name": "mcp-financial-reconciliation-engine",
+  "title": "Exact Arbitrary-Precision Financial Reconciliation & Audit MCP Server",
+  "description": "Zero-float-drift Model Context Protocol (MCP) server for autonomous AI finance agents. Performs exact Decimal invoice line-item audits, bank statement subset-sum matching, XIRR, and amortization schedules via Apify Standby & Pay-Per-Event.",
   "version": "1.0",
   "meta": {
     "templateId": "ts-start"
@@ -10,6 +10,7 @@
   "dockerfile": "../Dockerfile",
   "usesStandbyMode": true,
   "webServerMcpPath": "/mcp",
-  "input": "./input_schema.json",
-  "output": "./output_schema.json"
+  "webServerSchema": "./openapi.json",
+  "input": "./input_schema.json"
 }
+

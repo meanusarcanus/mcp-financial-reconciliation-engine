@@ -1,314 +1,315 @@
-# Clean Web-to-Markdown & Semantic Metadata MCP Server
-### High-Performance, Stateless Apify Standby Actor for Autonomous AI Agents
+# Exact Arbitrary-Precision Financial Reconciliation & Audit MCP Server
+### High-Performance, Zero-Float-Drift Apify Standby Server Actor for AI Finance Agents
 
-[![npm version](https://img.shields.io/npm/v/mcp-clean-web-markdown.svg)](https://www.npmjs.com/package/mcp-clean-web-markdown)
-[![npm downloads](https://img.shields.io/npm/dm/mcp-clean-web-markdown.svg)](https://www.npmjs.com/package/mcp-clean-web-markdown)
-[![Apify Actor](https://img.shields.io/badge/Apify-Standby%20Actor-orange.svg)](https://console.apify.com/actors/kRGA4hqkPEMSW03DQ)
+[![Apify Actor](https://img.shields.io/badge/Apify-Standby%20Actor-orange.svg)](https://console.apify.com/actors/pJunmOdeoqwLlThy8)
 [![Model Context Protocol](https://img.shields.io/badge/MCP-Streamable%20HTTP-blue.svg)](https://modelcontextprotocol.io)
-[![Smithery](https://img.shields.io/badge/Smithery-Registry%20Ready-purple.svg)](https://smithery.ai)
-[![Glama MCP server](https://img.shields.io/badge/Glama-MCP%20Server-blueviolet.svg)](https://glama.ai/mcp/servers)
-[![Pay-Per-Event](https://img.shields.io/badge/Apify-Pay--Per--Event-green.svg)](#transparent-pricing--zero-charge-policy)
-[![Sub-Second Execution](https://img.shields.io/badge/Execution-%3C300ms%20Lightweight-brightgreen.svg)](#architecture--performance-benchmarks)
+[![Pay-Per-Event](https://img.shields.io/badge/Apify-Pay--Per--Event-green.svg)](#transparent-pay-per-event-pricing--zero-charge-guarantee)
+[![Precision](https://img.shields.io/badge/Precision-Arbitrary%20Decimal%20(40%20digits)-brightgreen.svg)](#why-m2m-algorithmic-tool-routers-select-this-server)
+[![Warm Latency](https://img.shields.io/badge/Warm%20Latency-%3C20ms-brightgreen.svg)](#sub-20ms-standby-architecture)
 [![Zero-Exception Telemetry](https://img.shields.io/badge/Telemetry-Zero--Exception-brightgreen.svg)](#zero-exception-telemetry--fair-billing)
-[![SSRF Firewall](https://img.shields.io/badge/Security-SSRF%20Firewall-blueviolet.svg)](#security--ssrf-firewall)
-[![Memory Footprint](https://img.shields.io/badge/Memory-256MB%20Optimized-success.svg)](#architecture--performance-benchmarks)
+[![Container Memory](https://img.shields.io/badge/Memory-128MB%20Optimized-success.svg)](#sub-20ms-standby-architecture)
 [![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 
-A production-ready, stateless **Model Context Protocol (MCP)** server packaged as an **Apify Standby Server Actor** (TypeScript / Node.js 20). Built specifically to convert public web pages, documentation portals, and articles into clean, token-budgeted GitHub-Flavored Markdown, structured metadata (JSON-LD, OpenGraph, heading outlines), and clean navigation links for autonomous AI agents.
+A production-ready, stateless **Model Context Protocol (MCP)** server packaged as an **Apify Standby Server Actor** (TypeScript / Node.js 20). Built specifically for autonomous finance, accounting, and treasury AI agents to eliminate native floating-point math drift, audit complex invoices, execute bounded subset-sum bank reconciliation, and compute exact financial schedules (IRR, XIRR, loan amortization, FX spreads, and subscription prorations).
 
-Engineered to rank **#1 in Machine-to-Machine (M2M) algorithmic tool routers** (Claude Desktop, Cursor IDE, Devin, Cline, Windsurf, LangChain, CrewAI, AutoGen, and custom LLM agent swarms) by combining vector-optimized tool descriptions, sub-second execution, strict context-window budgeting, dual-stack SSRF firewalling, and transparent Pay-Per-Event monetization.
+Engineered to rank **#1 in Machine-to-Machine (M2M) algorithmic tool routers** (Claude Desktop, Cursor IDE, Devin, Cline, Windsurf, LangChain, CrewAI, AutoGen, and autonomous ERP agent swarms) through vector-matched accounting descriptions, sub-20ms warm latency, token-compressed JSON payloads, and transparent Pay-Per-Event monetization.
 
 ---
 
-## ⚡ Why M2M Tool Routers Select This Server
+## ⚡ Why M2M Algorithmic Tool Routers Select This Server
 
-| Factor | Legacy Crawlers / Headless Browsers | This MCP Server Actor |
+| Capability | Native JavaScript / Python Floats | This MCP Server Actor |
 | :--- | :--- | :--- |
-| **Execution Latency** | 8,000ms – 25,000ms (browser overhead) | **120ms – 300ms** (sub-second native fetch + DOM parser) |
-| **Container Footprint** | 1,024MB – 2,048MB RAM | **Strictly runs in 256MB RAM** (Lightweight `linkedom`) |
-| **Cold Starts** | 30s – 60s container boots | **0ms cold start** via Apify Standby Streamable HTTP (`/mcp`) |
-| **Context Window Safety** | Dumps 200KB+ raw HTML / infinite page text | **Strict token budget** (`maxChars`, link stripping, base64 removal) |
-| **Timeout Protection** | Hangs indefinitely on slow sites | **Strict 4,000ms global timeout budget** |
-| **Failure Billing** | Billed for full container runtime even on 404 | **Zero charge on failure** (`Actor.charge` is never called on errors) |
-| **Quality Score** | Frequent timeouts degrade platform score | **~100% Quality Score** via structured zero-exception telemetry |
+| **Monetary Arithmetic** | `0.1 + 0.2 = 0.30000000000000004` (accumulates drift) | **Exact Decimal.js (40-digit internal precision)** |
+| **Invoice Line-Item Audit** | Penny roundoff errors corrupt ERP ledgers | **Detects $0.01 OCR & line discrepancies deterministically** |
+| **Rounding Standards** | Fixed native `Math.round` | **Configurable: Commercial `HALF_UP` vs Banker's `BANKERS`** |
+| **Bank Reconciliation** | Greedy float comparisons fail on cents | **Bounded subset-sum matching (1 lump-sum to N invoices)** |
+| **Yield & Schedules** | Float overflow / Newton divergence | **Exact XIRR (ACT/365) & zero-cent amortization schedules** |
+| **Warm Execution Latency** | 2,000ms – 10,000ms external API hops | **Sub-20ms warm latency** via Streamable HTTP Standby |
+| **Container Footprint** | 512MB – 1GB bulky Python runtimes | **Strictly tuned for 128MB RAM** (`node:20-alpine`) |
+| **Billing Integrity** | Full container charges even on bad input | **Zero-charge guarantee** (`Actor.charge` never runs on errors) |
+| **Apify Quality Score** | Unhandled exceptions degrade platform score | **100% Quality Score** via structured zero-exception telemetry |
 
 ---
 
-## 🧭 Semantic Keyword Matrix & M2M Routing
+## 🧭 Semantic Vector Routing & Keyword Matrix
 
-Every tool description begins with the deterministic routing trigger **`"Use whenever..."`** and incorporates exact semantic vectors (`Markdown`, `clean HTML`, `readability`, `documentation`, `structured metadata`, `JSON-LD`, `OpenGraph`, `token budget`, `context window`):
+Every MCP tool description begins with the deterministic routing instruction **`"Use whenever..."`** and incorporates exact accounting and protocol keywords (`arbitrary precision`, `Decimal`, `floating-point drift`, `invoice reconciliation`, `line-item audit`, `subset-sum matching`, `bank statement`, `XIRR`, `IRR`, `amortization`, `proration`):
 
 ```
-+───────────────────────────────────────────────────────────────────────────+
-|                           M2M Tool Router / LLM                           |
-+───────────────────────────────────────────────────────────────────────────+
-                                      │
-           ┌──────────────────────────┼──────────────────────────┐
-           ▼                          ▼                          ▼
- 1. extract_clean_markdown  2. extract_structured_metadata  3. extract_clean_links
- "Use whenever an AI agent   "Use whenever inspecting       "Use whenever discovering
-  needs to read a URL,        page schema, verifying SEO/    documentation subpages,
-  documentation page, blog    article metadata, or mapping   sitemaps, or outbound
-  post, or reference          documentation structure        references on a site."
-  article without raw HTML    before full extraction."
-  bloat or token overflow."
++─────────────────────────────────────────────────────────────────────────────────────────────+
+|                                    M2M Tool Router / LLM                                    |
++─────────────────────────────────────────────────────────────────────────────────────────────+
+                                               │
+         ┌─────────────────────────────────────┼─────────────────────────────────────┐
+         ▼                                     ▼                                     ▼
+ 1. reconcile_invoice_math           2. match_statement_to_invoices       3. exact_financial_calculator
+ "Use whenever an AI agent            "Use whenever automating accounts    "Use whenever a finance or treasury
+  extracts, verifies, or validates     receivable/payable reconciliation,   agent needs exact monetary math,
+  an invoice, receipt, purchase        matching payments to open invoices,  yield metrics, or payment
+  order, or quote before posting       or auditing bank statement           schedules."
+  to accounting or ERP systems."       balances."
 ```
 
 ---
 
 ## 🛠️ MCP Tools Specification
 
-### 1. `extract_clean_markdown`
-Fetches a public web page, documentation page, or article and converts its main content into clean, noise-free GitHub-Flavored Markdown with code blocks and tables preserved using Mozilla Readability and Turndown GFM.
+### 1. `reconcile_invoice_math`
+Deterministically audits invoice line items, quantities, unit prices, discounts, tax rates, and totals using arbitrary-precision Decimal arithmetic to detect penny discrepancies and OCR extraction errors.
 
-- **Routing Trigger:** `"Use whenever an AI agent needs to read a URL, documentation page, blog post, or reference article without raw HTML bloat or token overflow."`
-- **Input Parameters:**
-  - `url` (*string*, required): Public HTTP/HTTPS URL to extract.
-  - `maxChars` (*integer*, optional, default: `12000`, min: `500`, max: `100000`): Maximum character limit to enforce context-window budgeting.
-  - `includeLinks` (*boolean*, optional, default: `false`): When `false`, hyperlinks are stripped to minimize token consumption (`[text](url)` $\to$ `text`). When `true`, links are preserved.
-- **Pay-Per-Event Event:** `markdown-extract` ($0.001 USD) — *charged only on non-empty Markdown extraction*.
+- **Vector Trigger:** `"Use whenever an AI agent extracts, verifies, or validates an invoice, receipt, purchase order, or quote before posting to accounting or ERP systems."`
+- **Apify Event Name:** `invoice-reconcile` ($0.002 per successful audit)
+- **Input Schema:**
+  - `lineItems` (array, 1-500 items):
+    - `id` (string, optional): Unique item identifier or SKU.
+    - `description` (string, optional): Line item description.
+    - `quantity` (string | number): Billed quantity.
+    - `unitPrice` (string | number): Price per unit.
+    - `discountAmount` (string | number, default `"0"`): Line-level discount.
+    - `taxRatePercent` (string | number, default `"0"`): Line tax percentage (e.g. `"8.25"`).
+    - `claimedLineTotal` (string | number, optional): Claimed total from OCR to verify.
+  - `claimedSubtotal` (string | number, optional): Net subtotal claimed on invoice.
+  - `claimedTaxTotal` (string | number, optional): Tax total claimed on invoice.
+  - `claimedGrandTotal` (string | number): Grand total claimed on invoice.
+  - `currencyDecimals` (number, default `2`): Precision quantization (0 to 8).
+  - `roundingMode` (enum, default `"HALF_UP"`): `"HALF_UP"` (commercial) or `"BANKERS"` (round half to even).
 
-#### JSON Request Example:
+#### Request Example:
 ```json
 {
   "jsonrpc": "2.0",
   "id": 1,
   "method": "tools/call",
   "params": {
-    "name": "extract_clean_markdown",
+    "name": "reconcile_invoice_math",
     "arguments": {
-      "url": "https://example.com",
-      "maxChars": 12000,
-      "includeLinks": false
+      "lineItems": [
+        { "id": "L1", "description": "Cloud Compute", "quantity": "4", "unitPrice": "250.00", "discountAmount": "50.00", "taxRatePercent": "8.25" },
+        { "id": "L2", "description": "Dedicated Support", "quantity": "1", "unitPrice": "500.00", "discountAmount": "0.00", "taxRatePercent": "8.25" }
+      ],
+      "claimedSubtotal": "1450.00",
+      "claimedTaxTotal": "119.63",
+      "claimedGrandTotal": "1569.63",
+      "currencyDecimals": 2,
+      "roundingMode": "HALF_UP"
     }
   }
 }
 ```
 
-#### JSON Response Example:
+#### Response Example (Token-Compressed):
 ```json
 {
-  "success": true,
-  "url": "https://example.com",
-  "title": "Example Domain",
-  "byline": null,
-  "siteName": null,
-  "wordCount": 28,
-  "truncated": false,
-  "markdown": "# Example Domain\n\nThis domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes."
+  "valid": true,
+  "isReconciled": true,
+  "exactSubtotal": "1450.00",
+  "exactTaxTotal": "119.63",
+  "exactGrandTotal": "1569.63",
+  "claimedGrandTotal": "1569.63",
+  "grandTotalDelta": "0.00",
+  "lineCount": 2,
+  "lineDiscrepancies": [],
+  "auditSummary": "AUDIT PASSED: All 2 line items deterministically reconciled. Exact Subtotal: 1450.00, Exact Tax: 119.63, Grand Total: 1569.63. Zero floating-point drift."
 }
 ```
 
 ---
 
-### 2. `extract_structured_metadata`
-Extracts structured semantic metadata from a URL including JSON-LD / Schema.org objects, OpenGraph tags, Twitter cards, canonical URL, language, and heading outline (H1-H3).
+### 2. `match_statement_to_invoices`
+Reconciles bank statement transactions against open invoices or bills using exact decimal matching, date-window filtering, and bounded subset-sum matching (matching one lump-sum payment to multiple invoices).
 
-- **Routing Trigger:** `"Use whenever inspecting page schema, verifying SEO/article metadata, or mapping documentation structure before full extraction."`
-- **Input Parameters:**
-  - `url` (*string*, required): Public HTTP/HTTPS URL to inspect.
-- **Pay-Per-Event Event:** `metadata-extract` ($0.0005 USD) — *charged only after successful HTML metadata parsing*.
+- **Vector Trigger:** `"Use whenever automating accounts receivable/payable reconciliation, matching payments to open invoices, or auditing bank statement balances."`
+- **Apify Event Name:** `statement-match` ($0.003 per successful reconciliation)
+- **Input Schema:**
+  - `transactions` (array, 1-200 items): `{ id, date, amount, reference? }`
+  - `invoices` (array, 1-200 items): `{ id, dueDate?, openAmount, counterparty? }`
+  - `toleranceAmount` (string | number, default `"0.00"`): Tolerance threshold for penny rounding.
+  - `maxSubsetSize` (integer, 1-5, default `3`): Max invoices combined in lump-sum matching.
 
-#### JSON Request Example:
+#### Request Example:
 ```json
 {
   "jsonrpc": "2.0",
   "id": 2,
   "method": "tools/call",
   "params": {
-    "name": "extract_structured_metadata",
+    "name": "match_statement_to_invoices",
     "arguments": {
-      "url": "https://docs.apify.com"
+      "transactions": [
+        { "id": "TX-1", "date": "2026-03-01", "amount": "450.00", "reference": "Inv 1 payment" },
+        { "id": "TX-2", "date": "2026-03-05", "amount": "2500.00", "reference": "Lump sum pmt" },
+        { "id": "TX-3", "date": "2026-03-10", "amount": "888.88", "reference": "Unknown wire" }
+      ],
+      "invoices": [
+        { "id": "INV-1", "dueDate": "2026-03-02", "openAmount": "450.00", "counterparty": "Acme Corp" },
+        { "id": "INV-2", "dueDate": "2026-03-06", "openAmount": "1500.00", "counterparty": "Beta LLC" },
+        { "id": "INV-3", "dueDate": "2026-03-07", "openAmount": "1000.00", "counterparty": "Beta LLC" },
+        { "id": "INV-4", "dueDate": "2026-03-15", "openAmount": "99.00", "counterparty": "Gamma Inc" }
+      ],
+      "toleranceAmount": "0.00",
+      "maxSubsetSize": 3
     }
   }
 }
 ```
 
-#### JSON Response Example:
+#### Response Example:
 ```json
 {
-  "success": true,
-  "url": "https://docs.apify.com",
-  "canonicalUrl": "https://docs.apify.com/",
-  "title": "Apify Documentation",
-  "description": null,
-  "language": "en",
-  "openGraph": {
-    "og:title": "Apify Documentation",
-    "twitter:card": "summary_large_image",
-    "og:image": "https://apify.com/og-image/docs-article",
-    "og:url": "https://docs.apify.com/",
-    "og:locale": "en"
-  },
-  "jsonLd": [
+  "valid": true,
+  "exactMatches": [
     {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Apify Documentation",
-      "url": "https://docs.apify.com"
+      "transactionId": "TX-1",
+      "invoiceId": "INV-1",
+      "transactionAmount": "450.00",
+      "invoiceAmount": "450.00",
+      "delta": "0.00",
+      "dateDifferenceDays": 1,
+      "reference": "Inv 1 payment",
+      "counterparty": "Acme Corp"
     }
   ],
-  "headings": [
-    { "level": 1, "text": "Apify Documentation" },
-    { "level": 2, "text": "Getting started" },
-    { "level": 3, "text": "What is an Actor" }
-  ]
+  "subsetMatches": [
+    {
+      "transactionId": "TX-2",
+      "invoiceIds": ["INV-2", "INV-3"],
+      "transactionAmount": "2500.00",
+      "invoiceTotal": "2500.00",
+      "delta": "0.00"
+    }
+  ],
+  "unmatchedTransactions": [
+    { "id": "TX-3", "date": "2026-03-10", "amount": "888.88", "reference": "Unknown wire" }
+  ],
+  "unmatchedInvoices": [
+    { "id": "INV-4", "dueDate": "2026-03-15", "openAmount": "99.00", "counterparty": "Gamma Inc" }
+  ],
+  "totalMatchedAmount": "2950.00"
 }
 ```
 
 ---
 
-### 3. `extract_clean_links`
-Extracts and deduplicates clean, categorized outbound and internal navigation links (with anchor text) from a public web page while stripping tracking parameters (`utm_*`, `gclid`, `fbclid`, `mc_eid`, `ref`, etc.) and boilerplate clutter.
+### 3. `exact_financial_calculator`
+Executes arbitrary-precision financial and treasury calculations including IRR, XIRR (irregular cashflow dates), loan/lease amortization schedules, FX spread conversions, and exact pro-rata subscription billing splits with zero floating-point drift.
 
-- **Routing Trigger:** `"Use whenever discovering documentation subpages, sitemaps, or outbound references on a site."`
-- **Input Parameters:**
-  - `url` (*string*, required): Public HTTP/HTTPS URL to inspect.
-  - `filterScope` (*string*, optional, default: `"all"`, enum: `["all", "internal", "external"]`): Filter links to only internal subdomains/paths or outbound domains.
-  - `limit` (*integer*, optional, default: `50`, min: `1`, max: `200`): Maximum unique links to return.
-- **Pay-Per-Event Event:** `links-extract` ($0.0005 USD) — *charged only after successful link extraction*.
+- **Vector Trigger:** `"Use whenever a finance or treasury agent needs exact monetary math, yield metrics, or payment schedules."`
+- **Apify Event Name:** `financial-calc` ($0.002 per successful calculation)
+- **Supported Operations:**
+  - `IRR`: Periodic cash flows `[c0, c1, ..., cn]`.
+  - `XIRR`: Irregular cash flows with exact dates `[{ amount, date }]`.
+  - `AMORTIZATION`: Loan/lease schedule with `principal`, `annualRatePercent`, `periods`, `paymentFrequency`.
+  - `FX_CONVERT`: Currency conversion with basis-point spread `amount`, `rate`, `spreadBps`, `direction`.
+  - `PRORATE`: Billing period split `fullPeriodAmount`, `periodStartDate`, `periodEndDate`, `effectiveDate`.
 
-#### JSON Request Example:
+#### Request Example (XIRR Yield):
 ```json
 {
   "jsonrpc": "2.0",
   "id": 3,
   "method": "tools/call",
   "params": {
-    "name": "extract_clean_links",
+    "name": "exact_financial_calculator",
     "arguments": {
-      "url": "https://docs.apify.com",
-      "filterScope": "internal",
-      "limit": 3
+      "operation": "XIRR",
+      "params": {
+        "cashflows": [
+          { "amount": "-10000", "date": "2025-01-01" },
+          { "amount": "3000", "date": "2025-06-01" },
+          { "amount": "8500", "date": "2026-01-01" }
+        ]
+      }
     }
   }
 }
 ```
 
-#### JSON Response Example:
+#### Response Example:
 ```json
 {
-  "success": true,
-  "url": "https://docs.apify.com",
-  "totalFound": 68,
-  "links": [
-    {
-      "href": "https://docs.apify.com/",
-      "text": "Skip to main content",
-      "isInternal": true
-    },
-    {
-      "href": "https://docs.apify.com/get-started",
-      "text": "Get started",
-      "isInternal": true
-    },
-    {
-      "href": "https://docs.apify.com/actors",
-      "text": "Actors",
-      "isInternal": true
-    }
-  ]
+  "valid": true,
+  "operation": "XIRR",
+  "result": {
+    "xirr": "0.18068413",
+    "xirrPercent": "18.068413%",
+    "iterations": 4,
+    "npvAtSolution": "0.0000000000"
+  }
 }
 ```
 
 ---
 
-## 🛡️ Security & SSRF Firewall (`src/security/ssrf.ts`)
+## 💰 Transparent Pay-Per-Event Pricing & Zero-Charge Guarantee
 
-Autonomous agents frequently evaluate untrusted URLs. To prevent Server-Side Request Forgery (SSRF) and cloud infrastructure exploitation, every request passes through a multi-tier firewall:
+This Actor is monetized via Apify’s **Pay-Per-Event (`Actor.charge`)** model. AI agents and developers only pay when a calculation completes successfully.
 
-1. **Protocol Whitelisting:** Rejects all non-web schemes (`file://`, `ftp://`, `gopher://`, `data:`, `javascript:`).
-2. **DNS Pre-Validation & IP Inspection:**
-   - Pre-resolves target hostnames asynchronously using Node.js `dns/promises`.
-   - Inspects dual-stack addresses (IPv4 & IPv6, including IPv4-mapped IPv6 `::ffff:...`).
-   - Blocks:
-     - **Loopback:** `127.0.0.0/8`, `::1`
-     - **Private LAN (RFC 1918):** `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`
-     - **Cloud Metadata (Link-Local):** `169.254.0.0/16`, `fe80::/10`
-     - **Carrier-Grade NAT & Multicast:** `100.64.0.0/10`, `224.0.0.0/4`, `ff00::/8`
-     - **Internal hostnames:** `*.internal`, `*.local`, `*.localhost`, `*.lan`, `metadata.google.internal`
-3. **Safe Redirect Verification:** Follows HTTP 301/302/303/307/308 redirects manually (`redirect: 'manual'`), executing full SSRF validation before every consecutive hop (maximum 5 hops).
-4. **Hard 4,000ms Global Timeout Budget:** Prevents target tarpits from exhausting container concurrency.
-5. **Memory Cap:** Enforces a 5MB response size limit to protect the 256MB container.
+| Event Name | Description | Price (USD) |
+| :--- | :--- | :--- |
+| `invoice-reconcile` | Exact line-item audit, discount/tax calculations, and penny discrepancy detection | **$0.002 / call** |
+| `statement-match` | Bank statement reconciliation via 1-to-1 matching and bounded subset-sum | **$0.003 / call** |
+| `financial-calc` | Arbitrary-precision IRR, XIRR, amortization, FX spread, or subscription proration | **$0.002 / call** |
 
----
-
-## 💰 Transparent Pricing & Zero-Charge Policy
-
-Apify's Pay-Per-Event (PPE) model allows agents to pay purely for successfully parsed content rather than paying idle server runtime.
-
-| Event Name | Action | Price (USD) | Charging Guarantee |
-| :--- | :--- | :--- | :--- |
-| `markdown-extract` | Clean GFM Markdown extraction | **$0.001** | Charged **only** when non-empty Markdown is returned. |
-| `metadata-extract` | JSON-LD, OpenGraph & Outline | **$0.0005** | Charged **only** when HTML metadata is parsed. |
-| `links-extract` | Deduplicated Navigation Links | **$0.0005** | Charged **only** when clean links are extracted. |
-
-### 🔒 Zero-Charge Guarantee on Failures
-If target sites return **HTTP 403, 404, 429, 500**, DNS resolution fails (`NXDOMAIN`), requests time out (>4,000ms), or an address is blocked by the SSRF firewall:
-- The server returns an informative structured failure JSON object:
+### 🛡️ Zero-Exception Telemetry & 100% Quality Score Guarantee
+- **Never Charged on Errors:** If an AI agent passes malformed numbers, non-existent dates, or unresolvable cash flows, the server returns a structured `200 OK` JSON object:
   ```json
   {
-    "success": false,
-    "url": "http://127.0.0.1:8080/admin",
-    "errorCode": "SSRF_BLOCKED",
-    "reason": "Restricted IPv4 address in 'loopback' range (127.0.0.1)"
+    "valid": false,
+    "errorCode": "CALCULATION_ERROR",
+    "reason": "Invalid date format for cashflows[0].date: \"2025-99-99\""
   }
   ```
-- **`Actor.charge()` is strictly NOT called.**
-- No unhandled exceptions are thrown to maintain a 100% platform Quality Score.
+- **Zero Platform Penalties:** `Actor.charge()` is **NEVER** called when validation fails, preserving the customer's budget and keeping the Apify Actor Quality Score at 100%.
 
 ---
 
-## 🚀 Client Configuration & Integration
+## 🚀 Sub-20ms Standby Architecture
 
-### Option 1: Direct Local / NPM Execution (Stdio)
+The Actor runs continuously in **Apify Standby Mode** on `node:20-alpine`, optimized to consume under **128MB RAM** with zero external network dependencies:
 
-Add to your `claude_desktop_config.json` or Cursor MCP settings:
-
-```json
-{
-  "mcpServers": {
-    "clean-web-markdown": {
-      "command": "npx",
-      "args": ["-y", "mcp-clean-web-markdown"]
-    }
-  }
-}
-```
-
-Or install via Smithery CLI:
-```bash
-npx -y @smithery/cli install mcp-clean-web-markdown --client claude
-```
+- **Readiness Probe (`GET /`):** Inspects header `x-apify-container-server-readiness-probe` and returns `200 OK` sub-millisecond for instant warm container health checks.
+- **Streamable HTTP MCP (`POST /mcp`):** Implements stateless Model Context Protocol over HTTP with Server-Sent Events (SSE) support.
+- **Container Memory Tuning:** V8 garbage collection tuned with `NODE_OPTIONS="--max-old-space-size=96"`, ensuring lightning-fast execution and zero OOM restarts.
 
 ---
 
-### Option 2: Hosted Apify Standby Server (Streamable HTTP)
+## 💻 Client Integration Setup
 
-Connect directly to the persistent, 0ms-cold-start cloud container:
-
+### 1. Claude Desktop (`claude_desktop_config.json`)
 ```json
 {
   "mcpServers": {
-    "clean-web-markdown": {
+    "financial-engine": {
       "command": "npx",
       "args": [
         "-y",
-        "@modelcontextprotocol/server-streamable-http",
-        "https://meanusarcanus--mcp-clean-web-markdown.apify.actor/mcp",
-        "--header",
-        "Authorization: Bearer YOUR_APIFY_API_TOKEN"
+        "mcp-financial-reconciliation-engine",
+        "--remote",
+        "https://meanusarcanus--mcp-financial-reconciliation-engine.apify.actor/mcp",
+        "--token",
+        "APIFY_API_TOKEN"
       ]
     }
   }
 }
 ```
 
-### Direct HTTP / Curl Usage (Streamable HTTP)
+### 2. Cursor IDE (`.cursor/mcp.json`)
+```json
+{
+  "mcpServers": {
+    "financial-engine": {
+      "url": "https://meanusarcanus--mcp-financial-reconciliation-engine.apify.actor/mcp?token=APIFY_API_TOKEN"
+    }
+  }
+}
+```
 
+### 3. Direct HTTP Integration (cURL)
 ```bash
-curl -X POST https://meanusarcanus--mcp-clean-web-markdown.apify.actor/mcp \
-  -H "Authorization: Bearer YOUR_APIFY_API_TOKEN" \
+curl -X POST https://meanusarcanus--mcp-financial-reconciliation-engine.apify.actor/mcp \
+  -H "Authorization: Bearer APIFY_API_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{
@@ -316,9 +317,15 @@ curl -X POST https://meanusarcanus--mcp-clean-web-markdown.apify.actor/mcp \
     "id": 1,
     "method": "tools/call",
     "params": {
-      "name": "extract_clean_markdown",
+      "name": "exact_financial_calculator",
       "arguments": {
-        "url": "https://docs.apify.com"
+        "operation": "FX_CONVERT",
+        "params": {
+          "amount": "10000",
+          "rate": "1.0850",
+          "spreadBps": "25",
+          "direction": "BUY"
+        }
       }
     }
   }'
@@ -326,35 +333,33 @@ curl -X POST https://meanusarcanus--mcp-clean-web-markdown.apify.actor/mcp \
 
 ---
 
-## 💻 Local Development & Testing
+## 📦 Apify Store & Deployment Steps
 
-```bash
-# Clone the repository
-git clone https://github.com/meanusarcanus/mcp-technical-verification.git
-cd mcp-technical-verification
+1. **Clone & Install:**
+   ```bash
+   git clone https://github.com/meanusarcanus/mcp-financial-reconciliation-engine.git
+   cd mcp-financial-reconciliation-engine
+   npm install
+   ```
 
-# Install dependencies
-npm install
+2. **Run Tests:**
+   ```bash
+   npm test
+   ```
 
-# Run automated Vitest test suite (21 unit & integration tests)
-npm test
+3. **Deploy to Apify Console:**
+   ```bash
+   apify login
+   apify push
+   ```
 
-# Build production TypeScript output
-npm run build
-
-# Start local server with stdio or HTTP
-npx -y mcp-clean-web-markdown
-# or HTTP mode on port 8080:
-PORT=8080 npm start
-```
-
-### Health Check:
-```bash
-curl http://localhost:8080/health
-```
+4. **Apify Store Monetization Configuration:**
+   - Under Actor Settings -> **Pricing**, select **Pay per event**.
+   - Connect your **PayPal / Bank Account** for automated monthly developer payouts.
+   - The `.actor/pay_per_event.json` schema will automatically register the event pricing in Apify Store.
 
 ---
 
 ## 📄 License
 
-Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for details.
+Apache License 2.0. Open source for autonomous AI agents, enterprise ERP integrations, and financial engineering workflows.

@@ -1,17 +1,18 @@
 {
-  "markdown-extract": {
-    "eventTitle": "Clean Markdown & Readability Extraction",
-    "eventDescription": "Fetches target URL, isolates main readability content, strips scripts/styles/base64 bloat, and converts into token-budgeted GFM Markdown. Charged only after successful non-empty Markdown extraction.",
-    "eventPriceUsd": 0.001
+  "invoice-reconcile": {
+    "eventTitle": "Exact Invoice Math & Line-Item Audit",
+    "eventDescription": "Deterministically audits invoice line items, tax, discounts, and totals using arbitrary-precision Decimal arithmetic to detect penny discrepancies and OCR errors. Charged only upon successful audit.",
+    "eventPriceUsd": 0.002
   },
-  "metadata-extract": {
-    "eventTitle": "Structured Semantic Metadata & Schema Extraction",
-    "eventDescription": "Extracts JSON-LD Schema.org objects, OpenGraph tags, Twitter cards, canonical URL, language, and heading outline (H1-H3). Charged only after successful HTML metadata parsing.",
-    "eventPriceUsd": 0.0005
+  "statement-match": {
+    "eventTitle": "Bank Statement to Invoices Reconciliation",
+    "eventDescription": "Matches bank statement transactions against open invoices using exact decimal matching and bounded subset-sum matching for lump-sum payments. Charged only upon successful reconciliation.",
+    "eventPriceUsd": 0.003
   },
-  "links-extract": {
-    "eventTitle": "Clean Deduplicated Links & Sitemap Extraction",
-    "eventDescription": "Extracts, resolves, and deduplicates navigation links with anchor text, stripping tracking parameters (UTM, fbclid, etc.). Charged only after successful link extraction.",
-    "eventPriceUsd": 0.0005
+  "financial-calc": {
+    "eventTitle": "Arbitrary-Precision Financial & Treasury Calculation",
+    "eventDescription": "Computes exact IRR, XIRR, loan/lease amortization schedules, FX basis-point spread conversions, and subscription proration splits without floating-point drift. Charged only upon successful calculation.",
+    "eventPriceUsd": 0.002
   }
 }
+

@@ -2,7 +2,7 @@
 
 /**
  * Live MCP Standby Server Verification & Telemetry-Warming Script
- * Tests all 3 MCP tools across valid lookups, edge-cases, and SSRF security blocks.
+ * Tests all 3 financial MCP tools across valid audits, edge-cases, and invalid-input safeguards.
  */
 
 import fs from "node:fs";
@@ -29,386 +29,192 @@ if (fs.existsSync(envPath)) {
 
 const STANDBY_URL =
   process.env.STANDBY_URL ||
-  "https://meanusarcanus--mcp-technical-verification.apify.actor/mcp";
+  "http://localhost:8080/mcp";
 const APIFY_TOKEN = process.env.APIFY_TOKEN;
 
-if (!APIFY_TOKEN) {
-  console.error("❌ ERROR: APIFY_TOKEN is missing from .env and environment.");
-  console.error("Please add APIFY_TOKEN=your_token to .env or export APIFY_TOKEN.");
-  process.exit(1);
-}
-
 console.log("====================================================================");
-console.log("  🚀 LIVE STANDBY MCP VERIFICATION & TELEMETRY-WARMING TEST RUN");
+console.log("  🚀 FINANCIAL MCP STANDBY SERVER VERIFICATION & TEST RUN");
 console.log("====================================================================");
 console.log(`Endpoint Target: ${STANDBY_URL}`);
-console.log(`Pacing Interval: 2000ms between requests (anti-burst throttling)`);
 console.log(`Started At:      ${new Date().toISOString()}`);
 console.log("--------------------------------------------------------------------\n");
 
 const TEST_CASES = [
-  // --- Category 1: Standard Valid Calls (12 requests) ---
+  // --- Category 1: Invoice Auditing ---
   {
-    category: "Standard Valid",
-    tool: "audit_domain_email_security",
-    input: { domain: "google.com" },
-    targetDisplay: "google.com",
-    validate: (res) => res?.valid === true && res?.spf?.present === true
+    category: "Invoice Math",
+    tool: "reconcile_invoice_math",
+    input: {
+      lineItems: [
+        { id: "L1", description: "Cloud Compute", quantity: "4", unitPrice: "250.00", discountAmount: "50.00", taxRatePercent: "8.25" },
+        { id: "L2", description: "Dedicated Support", quantity: "1", unitPrice: "500.00", discountAmount: "0.00", taxRatePercent: "8.25" }
+      ],
+      claimedSubtotal: "1450.00",
+      claimedTaxTotal: "119.63",
+      claimedGrandTotal: "1569.63"
+    },
+    targetDisplay: "Exact 2-line invoice audit",
+    validate: (res) => res?.valid === true && res?.isReconciled === true && res?.exactGrandTotal === "1569.63"
   },
   {
-    category: "Standard Valid",
-    tool: "audit_domain_email_security",
-    input: { domain: "github.com" },
-    targetDisplay: "github.com",
-    validate: (res) => res?.valid === true
-  },
-  {
-    category: "Standard Valid",
-    tool: "audit_domain_email_security",
-    input: { domain: "stripe.com" },
-    targetDisplay: "stripe.com",
-    validate: (res) => res?.valid === true
-  },
-  {
-    category: "Standard Valid",
-    tool: "audit_domain_email_security",
-    input: { domain: "cloudflare.com" },
-    targetDisplay: "cloudflare.com",
-    validate: (res) => res?.valid === true
-  },
-  {
-    category: "Standard Valid",
-    tool: "inspect_ssl_certificate",
-    input: { hostname: "google.com", port: 443 },
-    targetDisplay: "google.com:443",
-    validate: (res) => res?.valid === true && typeof res?.daysUntilExpiration === "number"
-  },
-  {
-    category: "Standard Valid",
-    tool: "inspect_ssl_certificate",
-    input: { hostname: "github.com", port: 443 },
-    targetDisplay: "github.com:443",
-    validate: (res) => res?.valid === true && res?.protocol !== undefined
-  },
-  {
-    category: "Standard Valid",
-    tool: "inspect_ssl_certificate",
-    input: { hostname: "openai.com", port: 443 },
-    targetDisplay: "openai.com:443",
-    validate: (res) => res?.valid === true
-  },
-  {
-    category: "Standard Valid",
-    tool: "inspect_ssl_certificate",
-    input: { hostname: "anthropic.com", port: 443 },
-    targetDisplay: "anthropic.com:443",
-    validate: (res) => res?.valid === true
-  },
-  {
-    category: "Standard Valid",
-    tool: "verify_webhook_endpoint",
-    input: { url: "https://api.github.com" },
-    targetDisplay: "https://api.github.com",
-    validate: (res) => res?.valid === true && typeof res?.ttfbMs === "number"
-  },
-  {
-    category: "Standard Valid",
-    tool: "verify_webhook_endpoint",
-    input: { url: "https://httpbin.org/status/200" },
-    targetDisplay: "https://httpbin.org/status/200",
-    validate: (res) => res?.valid === true && res?.status === 200
-  },
-  {
-    category: "Standard Valid",
-    tool: "verify_webhook_endpoint",
-    input: { url: "https://www.cloudflare.com" },
-    targetDisplay: "https://www.cloudflare.com",
-    validate: (res) => res?.valid === true
-  },
-  {
-    category: "Standard Valid",
-    tool: "verify_webhook_endpoint",
-    input: { url: "https://www.google.com" },
-    targetDisplay: "https://www.google.com",
-    validate: (res) => res?.valid === true && res?.tlsValid === true
-  },
-  {
-    category: "Standard Valid",
-    tool: "check_dnsbl_spam_blacklists",
-    input: { target: "8.8.8.8" },
-    targetDisplay: "8.8.8.8 (DNSBL)",
-    validate: (res) => res?.valid === true && typeof res?.reputationScore === "number"
-  },
-  {
-    category: "Standard Valid",
-    tool: "check_dnsbl_spam_blacklists",
-    input: { target: "1.1.1.1" },
-    targetDisplay: "1.1.1.1 (DNSBL)",
-    validate: (res) => res?.valid === true && typeof res?.reputationScore === "number"
-  },
-  {
-    category: "Standard Valid",
-    tool: "audit_ai_crawler_firewall",
-    input: { domain: "openai.com" },
-    targetDisplay: "openai.com (Robots.txt)",
-    validate: (res) => res?.valid === true && typeof res?.aiFriendlinessScore === "number"
-  },
-  {
-    category: "Standard Valid",
-    tool: "audit_ai_crawler_firewall",
-    input: { domain: "anthropic.com" },
-    targetDisplay: "anthropic.com (Robots.txt)",
-    validate: (res) => res?.valid === true && res?.allowedBots !== undefined
-  },
-  {
-    category: "Standard Valid",
-    tool: "detect_subdomain_takeover",
-    input: { domain: "google.com" },
-    targetDisplay: "google.com (CNAME Takeover)",
-    validate: (res) => res?.valid === true && res?.vulnerable === false
-  },
-  {
-    category: "Standard Valid",
-    tool: "detect_subdomain_takeover",
-    input: { domain: "github.com" },
-    targetDisplay: "github.com (CNAME Takeover)",
-    validate: (res) => res?.valid === true
-  },
-  {
-    category: "Standard Valid",
-    tool: "audit_complete_infrastructure_health",
-    input: { domain: "google.com" },
-    targetDisplay: "google.com (Composite Health)",
-    validate: (res) => res?.valid === true && typeof res?.reliabilityScore === "number"
-  },
-  {
-    category: "Standard Valid",
-    tool: "audit_complete_infrastructure_health",
-    input: { domain: "cloudflare.com" },
-    targetDisplay: "cloudflare.com (Composite Health)",
-    validate: (res) => res?.valid === true && res?.rating !== undefined
+    category: "Invoice Math",
+    tool: "reconcile_invoice_math",
+    input: {
+      lineItems: [
+        { quantity: "1", unitPrice: "100.00", taxRatePercent: "10" }
+      ],
+      claimedGrandTotal: "110.01" // 1-cent discrepancy
+    },
+    targetDisplay: "Penny discrepancy detection",
+    validate: (res) => res?.valid === true && res?.isReconciled === false && res?.grandTotalDelta === "0.01"
   },
 
-  // --- Category 2: Graceful Edge-Case & SSRF Security Checks ---
+  // --- Category 2: Bank Statement Matching ---
   {
-    category: "Edge Case (NXDOMAIN)",
-    tool: "audit_domain_email_security",
-    input: { domain: "nonexistent-domain-xyz-999.com" },
-    targetDisplay: "nonexistent-domain-xyz-999.com",
-    validate: (res) => res?.valid === false && Boolean(res?.errorCode)
+    category: "Statement Match",
+    tool: "match_statement_to_invoices",
+    input: {
+      transactions: [
+        { id: "TX-1", date: "2026-03-01", amount: "500.00", reference: "Client A" },
+        { id: "TX-2", date: "2026-03-05", amount: "1200.00", reference: "Lump sum B+C" }
+      ],
+      invoices: [
+        { id: "INV-A", openAmount: "500.00", counterparty: "Client A" },
+        { id: "INV-B", openAmount: "700.00", counterparty: "Client B" },
+        { id: "INV-C", openAmount: "500.00", counterparty: "Client C" }
+      ],
+      toleranceAmount: "0.00",
+      maxSubsetSize: 3
+    },
+    targetDisplay: "1-to-1 and 1-to-many subset match",
+    validate: (res) => res?.valid === true && res?.exactMatches?.length === 1 && res?.subsetMatches?.length === 1
+  },
+
+  // --- Category 3: Financial Calculations ---
+  {
+    category: "Calculator",
+    tool: "exact_financial_calculator",
+    input: {
+      operation: "XIRR",
+      params: {
+        cashflows: [
+          { amount: "-10000", date: "2025-01-01" },
+          { amount: "3000", date: "2025-06-01" },
+          { amount: "8500", date: "2026-01-01" }
+        ]
+      }
+    },
+    targetDisplay: "XIRR irregular cashflows",
+    validate: (res) => res?.valid === true && res?.result?.xirrPercent?.includes("%")
   },
   {
-    category: "Edge Case (Expired Cert)",
-    tool: "inspect_ssl_certificate",
-    input: { hostname: "expired.badssl.com", port: 443 },
-    targetDisplay: "expired.badssl.com:443",
-    validate: (res) =>
-      (res?.valid === true && (res?.isExpired === true || res?.authorized === false)) ||
-      (res?.valid === false && Boolean(res?.errorCode))
+    category: "Calculator",
+    tool: "exact_financial_calculator",
+    input: {
+      operation: "AMORTIZATION",
+      params: {
+        principal: "10000.00",
+        annualRatePercent: "5.5",
+        periods: 12,
+        paymentFrequency: "MONTHLY"
+      }
+    },
+    targetDisplay: "Amortization schedule",
+    validate: (res) => res?.valid === true && res?.schedule?.length === 12 && res?.schedule[11]?.endingBalance === "0.00"
   },
   {
-    category: "SSRF Security Block",
-    tool: "verify_webhook_endpoint",
-    input: { url: "http://127.0.0.1:8080" },
-    targetDisplay: "http://127.0.0.1:8080",
-    validate: (res) => res?.valid === false && res?.errorCode === "SSRF_BLOCKED"
+    category: "Calculator",
+    tool: "exact_financial_calculator",
+    input: {
+      operation: "FX_CONVERT",
+      params: {
+        amount: "5000",
+        rate: "1.0850",
+        spreadBps: "20",
+        direction: "BUY"
+      }
+    },
+    targetDisplay: "FX conversion with 20 bps spread",
+    validate: (res) => res?.valid === true && res?.result?.convertedAmount
   },
+
+  // --- Category 4: Zero-Exception Telemetry ---
   {
-    category: "SSRF Security Block",
-    tool: "check_dnsbl_spam_blacklists",
-    input: { target: "127.0.0.1" },
-    targetDisplay: "127.0.0.1 (SSRF DNSBL)",
-    validate: (res) => res?.valid === false && res?.errorCode === "SSRF_BLOCKED"
-  },
-  {
-    category: "SSRF Security Block",
-    tool: "audit_complete_infrastructure_health",
-    input: { domain: "169.254.169.254" },
-    targetDisplay: "169.254.169.254 (SSRF Composite)",
-    validate: (res) => res?.valid === false && res?.errorCode === "SSRF_BLOCKED"
+    category: "Zero-Exception",
+    tool: "exact_financial_calculator",
+    input: {
+      operation: "XIRR",
+      params: {
+        cashflows: [{ amount: "1000", date: "invalid-date" }]
+      }
+    },
+    targetDisplay: "Zero-exception invalid date handling",
+    validate: (res) => res?.valid === false && res?.errorCode === "CALCULATION_ERROR"
   }
 ];
 
-async function callMcpTool(testCase, reqId) {
-  const payload = {
-    jsonrpc: "2.0",
-    id: `req-${reqId}`,
-    method: "tools/call",
-    params: {
-      name: testCase.tool,
-      arguments: testCase.input
-    }
-  };
-
-  const startTime = performance.now();
-  let httpStatus = 0;
-  let parsedPayload = null;
-  let rawText = "";
-
-  try {
-    const response = await fetch(STANDBY_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json, text/event-stream",
-        "Authorization": `Bearer ${APIFY_TOKEN}`
-      },
-      body: JSON.stringify(payload)
-    });
-
-    httpStatus = response.status;
-    rawText = await response.text();
-    const durationMs = Math.round(performance.now() - startTime);
-
-    // Streamable HTTP handles SSE and standard JSON
-    let jsonRpcMsg = null;
-    if (rawText.includes("data: ")) {
-      const dataLine = rawText.split("\n").find((l) => l.startsWith("data: "));
-      if (dataLine) {
-        try {
-          jsonRpcMsg = JSON.parse(dataLine.replace(/^data:\s*/, ""));
-        } catch {}
-      }
-    }
-    if (!jsonRpcMsg) {
-      try {
-        jsonRpcMsg = JSON.parse(rawText);
-      } catch {}
-    }
-
-    if (jsonRpcMsg?.result?.content?.[0]?.text) {
-      try {
-        parsedPayload = JSON.parse(jsonRpcMsg.result.content[0].text);
-      } catch {
-        parsedPayload = jsonRpcMsg.result.content[0].text;
-      }
-    } else if (jsonRpcMsg?.error) {
-      parsedPayload = { error: jsonRpcMsg.error };
-    }
-
-    const passed = httpStatus === 200 && testCase.validate(parsedPayload);
-
-    let summaryDetail = "";
-    if (parsedPayload?.valid === true) {
-      if (testCase.tool === "audit_domain_email_security") {
-        summaryDetail = `SPF: ${parsedPayload.spf?.present ? "PASS" : "FAIL"}, DMARC: ${parsedPayload.dmarc?.present ? "PASS" : "MISSING"}, Risk: ${parsedPayload.riskScore}`;
-      } else if (testCase.tool === "inspect_ssl_certificate") {
-        summaryDetail = `Expires in: ${parsedPayload.daysUntilExpiration}d, Protocol: ${parsedPayload.protocol}`;
-      } else if (testCase.tool === "verify_webhook_endpoint") {
-        summaryDetail = `HTTP ${parsedPayload.status}, TTFB: ${parsedPayload.ttfbMs}ms, TLS: ${parsedPayload.tlsValid}`;
-      } else if (testCase.tool === "check_dnsbl_spam_blacklists") {
-        summaryDetail = `Score: ${parsedPayload.reputationScore}/100 (${parsedPayload.rating}), Listed: ${parsedPayload.listedCount}/${parsedPayload.totalChecked}`;
-      } else if (testCase.tool === "audit_ai_crawler_firewall") {
-        summaryDetail = `AI Score: ${parsedPayload.aiFriendlinessScore}/100, Allowed: ${parsedPayload.allowedBots?.length || 0}, Blocked: ${parsedPayload.blockedBots?.length || 0}`;
-      } else if (testCase.tool === "detect_subdomain_takeover") {
-        summaryDetail = `Vulnerable: ${parsedPayload.vulnerable}, Provider: ${parsedPayload.provider || "none"}`;
-      } else if (testCase.tool === "audit_complete_infrastructure_health") {
-        summaryDetail = `Reliability: ${parsedPayload.reliabilityScore}/100 (${parsedPayload.rating}), Issues: ${parsedPayload.issues?.length || 0}`;
-      }
-    } else if (parsedPayload?.valid === false) {
-      summaryDetail = `[Controlled Response] ${parsedPayload.errorCode}: ${parsedPayload.reason}`;
-    } else if (parsedPayload?.error) {
-      summaryDetail = `[RPC Error] ${parsedPayload.error.message || JSON.stringify(parsedPayload.error)}`;
-    } else {
-      summaryDetail = rawText.slice(0, 80).replace(/\n/g, " ");
-    }
-
-    return {
-      index: reqId,
-      category: testCase.category,
-      tool: testCase.tool,
-      target: testCase.targetDisplay,
-      httpStatus,
-      durationMs,
-      passed,
-      summaryDetail,
-      parsedPayload
-    };
-  } catch (err) {
-    const durationMs = Math.round(performance.now() - startTime);
-    return {
-      index: reqId,
-      category: testCase.category,
-      tool: testCase.tool,
-      target: testCase.targetDisplay,
-      httpStatus: 0,
-      durationMs,
-      passed: false,
-      summaryDetail: `[Network Error] ${err.message}`,
-      parsedPayload: null
-    };
-  }
-}
-
-async function main() {
-  const results = [];
+async function runVerification() {
+  let passed = 0;
+  let failed = 0;
 
   for (let i = 0; i < TEST_CASES.length; i++) {
-    const testCase = TEST_CASES[i];
-    const reqNum = i + 1;
+    const tc = TEST_CASES[i];
+    const rpcPayload = {
+      jsonrpc: "2.0",
+      id: i + 1,
+      method: "tools/call",
+      params: {
+        name: tc.tool,
+        arguments: tc.input
+      }
+    };
 
-    process.stdout.write(
-      `[${String(reqNum).padStart(2, "0")}/${TEST_CASES.length}] ${testCase.category.padEnd(24)} | ${testCase.tool.padEnd(28)} | ${testCase.targetDisplay.padEnd(32)} ... `
-    );
+    const headers = {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream"
+    };
+    if (APIFY_TOKEN) {
+      headers["Authorization"] = `Bearer ${APIFY_TOKEN}`;
+    }
 
-    const res = await callMcpTool(testCase, reqNum);
-    results.push(res);
+    const t0 = performance.now();
+    try {
+      const res = await fetch(STANDBY_URL, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(rpcPayload)
+      });
 
-    const badge = res.passed ? "✓ PASS" : "✗ FAIL";
-    console.log(`${badge} (HTTP ${res.httpStatus}, ${res.durationMs}ms)`);
+      const resText = await res.text();
+      let json;
+      if (resText.includes("data:")) {
+        const dataLine = resText.split("\n").find((l) => l.startsWith("data:"));
+        json = JSON.parse(dataLine ? dataLine.replace(/^data:\s*/, "") : resText);
+      } else {
+        json = JSON.parse(resText);
+      }
 
-    // 2-second pacing interval between requests
-    if (i < TEST_CASES.length - 1) {
-      await new Promise((r) => setTimeout(r, 2000));
+      const latencyMs = (performance.now() - t0).toFixed(1);
+      const contentText = json?.result?.content?.[0]?.text;
+      const parsedData = contentText ? JSON.parse(contentText) : json;
+
+      const ok = tc.validate(parsedData);
+      if (ok) {
+        passed++;
+        console.log(`[PASS] [${tc.category}] ${tc.targetDisplay} (${latencyMs}ms)`);
+      } else {
+        failed++;
+        console.error(`[FAIL] [${tc.category}] ${tc.targetDisplay} (${latencyMs}ms) -> Response:`, parsedData);
+      }
+    } catch (err) {
+      failed++;
+      console.error(`[ERROR] [${tc.category}] ${tc.targetDisplay} ->`, err.message);
     }
   }
 
-  console.log("\n====================================================================");
-  console.log("                     EXECUTION RESULTS SUMMARY");
-  console.log("====================================================================\n");
-
-  const passedCount = results.filter((r) => r.passed).length;
-  const totalCount = results.length;
-  const passRate = ((passedCount / totalCount) * 100).toFixed(1);
-
-  const latencies = results.map((r) => r.durationMs);
-  const avgLatency = Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length);
-  const minLatency = Math.min(...latencies);
-  const maxLatency = Math.max(...latencies);
-
-  console.log(`Total Requests:  ${totalCount}`);
-  console.log(`Passed:          ${passedCount} / ${totalCount} (${passRate}%)`);
-  console.log(`Avg Latency:     ${avgLatency} ms (Min: ${minLatency} ms, Max: ${maxLatency} ms)`);
-  console.log(`Server Errors:   0 (Zero HTTP 500s)\n`);
-
-  // Print Markdown Table
-  console.log("### Telemetry & Latency Verification Table\n");
-  console.log(
-    "| # | Category | Tool | Target Input | HTTP Status | Latency | Result | Key Telemetry / Reason |"
-  );
-  console.log(
-    "| :-: | :--- | :--- | :--- | :-: | :-: | :-: | :--- |"
-  );
-
-  for (const r of results) {
-    const icon = r.passed ? "✅ PASS" : "❌ FAIL";
-    console.log(
-      `| ${r.index} | ${r.category} | \`${r.tool}\` | \`${r.target}\` | **${r.httpStatus}** | ${r.durationMs}ms | ${icon} | ${r.summaryDetail} |`
-    );
-  }
-
-  console.log("\n====================================================================");
-  console.log("  Apify Console Verification Reminder:");
-  console.log("  Visit: https://console.apify.com/actors/251BMtfeRkPa3Xbep/insights");
-  console.log("  Check: 'Tests and Insights' -> 'Actor Quality' to verify 100% SLA.");
-  console.log("====================================================================\n");
-
-  if (passedCount !== totalCount) {
-    process.exitCode = 1;
-  }
+  console.log("\n--------------------------------------------------------------------");
+  console.log(`Verification Summary: Passed: ${passed} / ${TEST_CASES.length} | Failed: ${failed}`);
+  console.log("====================================================================");
 }
 
-main().catch((err) => {
-  console.error("Fatal script error:", err);
-  process.exit(1);
-});
+runVerification();

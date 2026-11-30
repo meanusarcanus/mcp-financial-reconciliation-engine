@@ -2,46 +2,55 @@ import express from "express";
 import { fileURLToPath } from "node:url";
 import { Actor } from "apify";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { createWebMarkdownMcpServer } from "./server.js";
-import { extractCleanMarkdown } from "./tools/markdown.js";
-import { extractStructuredMetadata } from "./tools/metadata.js";
-import { extractCleanLinks } from "./tools/links.js";
+import { createFinancialReconciliationMcpServer } from "./server.js";
+import { auditInvoiceMath } from "./finance/invoice.js";
+import { reconcileStatement } from "./finance/reconciliation.js";
+import { executeFinancialCalculation, FinancialOperation } from "./finance/calculator.js";
 
 export function createExpressApp() {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: "2mb" }));
 
-  // Health check endpoint for Apify Standby container monitoring
+  // Root endpoint: handles Apify Standby readiness probe and root discovery
+  app.get("/", (req, res) => {
+    if (req.headers["x-apify-container-server-readiness-probe"]) {
+      return res.status(200).json({
+        ready: true,
+        status: "ok",
+        server: "mcp-financial-reconciliation-engine"
+      });
+    }
+
+    return res.status(200).json({
+      name: "mcp-financial-reconciliation-engine",
+      version: "1.0.0",
+      description: "Arbitrary-Precision Financial Reconciliation & Audit MCP Server",
+      mcpEndpoint: "/mcp",
+      healthEndpoint: "/health",
+      protocol: "Streamable HTTP (MCP)",
+      monetization: "Apify Pay-Per-Event (invoice-reconcile, statement-match, financial-calc)"
+    });
+  });
+
+  // Health check endpoint for container monitoring
   app.get("/health", (_req, res) => {
     res.status(200).json({
       status: "ok",
-      server: "mcp-clean-web-markdown",
+      server: "mcp-financial-reconciliation-engine",
       version: "1.0.0",
       uptime: process.uptime(),
       standby: true,
       tools: [
-        "extract_clean_markdown",
-        "extract_structured_metadata",
-        "extract_clean_links"
+        "reconcile_invoice_math",
+        "match_statement_to_invoices",
+        "exact_financial_calculator"
       ]
     });
   });
 
-  // Root endpoint for simple discovery & ping
-  app.get("/", (_req, res) => {
-    res.status(200).json({
-      name: "Clean Web-to-Markdown & Semantic Metadata MCP Server",
-      version: "1.0.0",
-      mcpEndpoint: "/mcp",
-      healthEndpoint: "/health",
-      protocol: "Streamable HTTP (MCP)",
-      monetization: "Apify Pay-Per-Event (markdown-extract, metadata-extract, links-extract)"
-    });
-  });
-
-  // Streamable HTTP MCP endpoint (POST)
+  // Streamable HTTP MCP endpoint (POST /mcp)
   app.post("/mcp", async (req, res) => {
-    const mcpServer = createWebMarkdownMcpServer();
+    const mcpServer = createFinancialReconciliationMcpServer();
     try {
       // Stateless mode: sessionIdGenerator is undefined
       const transport = new StreamableHTTPServerTransport({
@@ -56,7 +65,7 @@ export function createExpressApp() {
         mcpServer.close();
       });
     } catch (error: any) {
-      console.error("Error handling MCP request:", error);
+      console.error("[MCP Server] Error handling request:", error);
       if (!res.headersSent) {
         res.status(500).json({
           jsonrpc: "2.0",
@@ -70,7 +79,7 @@ export function createExpressApp() {
     }
   });
 
-  // GET and DELETE /mcp (Stateless mode returns 405 Method Not Allowed per MCP spec)
+  // GET and DELETE /mcp (Stateless server returns 405 Method Not Allowed per MCP spec)
   app.get("/mcp", (_req, res) => {
     res.status(405).json({
       jsonrpc: "2.0",
@@ -99,10 +108,15 @@ export function createExpressApp() {
 async function main() {
   await Actor.init();
 
+  // Register abort handler for clean container termination
+  Actor.on("aborting", async () => {
+    console.log("[Actor] Abort signal received from Apify platform, cleaning up...");
+  });
+
   const isApifyStandby = process.env.APIFY_META_ORIGIN === "STANDBY";
   const isLocalDev = !Actor.isAtHome();
 
-  // If in Standby mode or running locally, start persistent HTTP listener
+  // In Standby mode or local dev, listen for incoming HTTP / MCP requests
   if (isApifyStandby || isLocalDev) {
     const port = parseInt(
       process.env.ACTOR_STANDBY_PORT || process.env.PORT || "8080",
@@ -129,46 +143,64 @@ async function main() {
     process.on("SIGTERM", shutdown);
     process.on("SIGINT", shutdown);
   } else {
-    // Fallback single-run mode for Apify Console manual runs or scheduled jobs
+    // Fallback single-run mode for Apify Console manual runs or scheduled test jobs
     console.log("[MCP Server] Running in single-run fallback mode...");
     const input = ((await Actor.getInput()) as any) || {};
-    const mode = input.mode || input.action || "extract_clean_markdown";
-    const targetUrl = input.url || "https://example.com";
+    const tool = input.tool || "health";
+    const payload = input.payload || {};
 
     let result: any;
-    switch (mode) {
-      case "extract_clean_markdown":
-        result = await extractCleanMarkdown({
-          url: targetUrl,
-          maxChars: input.maxChars,
-          includeLinks: input.includeLinks
-        });
-        break;
-      case "extract_structured_metadata":
-        result = await extractStructuredMetadata({
-          url: targetUrl
-        });
-        break;
-      case "extract_clean_links":
-        result = await extractCleanLinks({
-          url: targetUrl,
-          filterScope: input.filterScope,
-          limit: input.limit
-        });
-        break;
-      case "health":
-      default:
-        result = {
-          status: "ok",
-          message:
-            "Web-to-Markdown & Structured Metadata MCP Server is operational. In production, configure usesStandbyMode: true.",
-          availableTools: [
-            "extract_clean_markdown",
-            "extract_structured_metadata",
-            "extract_clean_links"
-          ]
-        };
-        break;
+    try {
+      switch (tool) {
+        case "reconcile_invoice_math": {
+          result = auditInvoiceMath(payload);
+          try {
+            await Actor.charge({ eventName: "invoice-reconcile" });
+          } catch (e: any) {
+            console.warn("[Actor Charge Notice]", e?.message);
+          }
+          break;
+        }
+        case "match_statement_to_invoices": {
+          result = reconcileStatement(payload);
+          try {
+            await Actor.charge({ eventName: "statement-match" });
+          } catch (e: any) {
+            console.warn("[Actor Charge Notice]", e?.message);
+          }
+          break;
+        }
+        case "exact_financial_calculator": {
+          result = executeFinancialCalculation(payload.operation as FinancialOperation, payload.params || {});
+          try {
+            await Actor.charge({ eventName: "financial-calc" });
+          } catch (e: any) {
+            console.warn("[Actor Charge Notice]", e?.message);
+          }
+          break;
+        }
+        case "health":
+        default: {
+          result = {
+            status: "ok",
+            server: "mcp-financial-reconciliation-engine",
+            version: "1.0.0",
+            message: "Financial Reconciliation MCP Server is operational. Deploy with usesStandbyMode: true.",
+            availableTools: [
+              "reconcile_invoice_math",
+              "match_statement_to_invoices",
+              "exact_financial_calculator"
+            ]
+          };
+          break;
+        }
+      }
+    } catch (err: any) {
+      result = {
+        valid: false,
+        errorCode: "FALLBACK_EXECUTION_ERROR",
+        reason: err?.message || String(err)
+      };
     }
 
     console.log("[MCP Server] Fallback execution result:", JSON.stringify(result, null, 2));

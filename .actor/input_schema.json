@@ -1,63 +1,41 @@
 {
-  "title": "Clean Web-to-Markdown & Semantic Metadata MCP Server Input",
+  "title": "Arbitrary-Precision Financial Reconciliation & Audit MCP Server Input",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
-    "url": {
-      "title": "Target Web Page / Article / Documentation URL",
+    "tool": {
+      "title": "Execution Tool (Single-Run Fallback)",
       "type": "string",
-      "description": "Public HTTP/HTTPS URL of the web page, documentation article, or blog post to process.",
-      "editor": "textfield",
-      "prefill": "https://example.com"
-    },
-    "mode": {
-      "title": "Execution Tool / Mode (Single-Run Fallback)",
-      "type": "string",
-      "description": "Tool to execute in single-run fallback mode. When running in Standby mode, tools are invoked dynamically via the Streamable HTTP /mcp endpoint.",
+      "description": "Tool to execute in single-run fallback mode. In Standby mode, tools are invoked dynamically via the Streamable HTTP /mcp endpoint.",
       "editor": "select",
-      "default": "extract_clean_markdown",
+      "default": "reconcile_invoice_math",
       "enum": [
-        "extract_clean_markdown",
-        "extract_structured_metadata",
-        "extract_clean_links"
+        "reconcile_invoice_math",
+        "match_statement_to_invoices",
+        "exact_financial_calculator",
+        "health"
       ]
     },
-    "maxChars": {
-      "title": "Max Characters (Token Budget)",
-      "type": "integer",
-      "description": "Maximum character limit for the extracted Markdown to prevent LLM context-window overflow (applicable to extract_clean_markdown).",
-      "editor": "number",
-      "default": 12000,
-      "minimum": 500,
-      "maximum": 100000
-    },
-    "includeLinks": {
-      "title": "Include Hyperlinks in Markdown",
-      "type": "boolean",
-      "description": "Whether to preserve inline hyperlinks in the Markdown output. Set false (default) to minimize token consumption and eliminate reference bloat.",
-      "default": false
-    },
-    "filterScope": {
-      "title": "Link Filter Scope",
-      "type": "string",
-      "description": "Filter scope for extracted links: 'all', 'internal' (same domain/subdomains), or 'external' (applicable to extract_clean_links).",
-      "editor": "select",
-      "default": "all",
-      "enum": [
-        "all",
-        "internal",
-        "external"
-      ]
-    },
-    "limit": {
-      "title": "Max Links Limit",
-      "type": "integer",
-      "description": "Maximum number of clean deduplicated links to return (applicable to extract_clean_links).",
-      "editor": "number",
-      "default": 50,
-      "minimum": 1,
-      "maximum": 200
+    "payload": {
+      "title": "Tool Input Payload (JSON)",
+      "type": "object",
+      "description": "JSON payload containing input arguments corresponding to the selected tool schema.",
+      "editor": "json",
+      "default": {
+        "lineItems": [
+          {
+            "id": "item-1",
+            "description": "Enterprise Subscription",
+            "quantity": "2",
+            "unitPrice": "499.50",
+            "discountAmount": "50.00",
+            "taxRatePercent": "8.25"
+          }
+        ],
+        "claimedGrandTotal": "1027.29"
+      }
     }
   },
-  "required": ["url"]
+  "required": ["tool"]
 }
+

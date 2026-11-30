@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { createWebMarkdownMcpServer } from "./server.js";
+import { createFinancialReconciliationMcpServer } from "./server.js";
 import { createExpressApp } from "./main.js";
 
 async function main() {
@@ -61,7 +61,7 @@ async function main() {
   }
 
   // Default: stdio transport for Claude Desktop, Cursor, and Smithery
-  const mcpServer = createWebMarkdownMcpServer();
+  const mcpServer = createFinancialReconciliationMcpServer();
   const transport = new StdioServerTransport();
 
   await mcpServer.connect(transport);

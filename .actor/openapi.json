@@ -1,0 +1,112 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Exact Arbitrary-Precision Financial Reconciliation & Audit MCP Server",
+    "description": "Zero-float-drift Model Context Protocol (MCP) server for autonomous AI finance agents. Performs exact Decimal invoice line-item audits, bank statement subset-sum matching, XIRR, and amortization schedules via Apify Standby & Pay-Per-Event.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local / Apify Standby Server"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Root Discovery & Apify Standby Readiness Probe",
+        "description": "Returns server metadata or handles Apify Standby readiness probe when 'x-apify-container-server-readiness-probe' header is provided.",
+        "responses": {
+          "200": {
+            "description": "Server is ready / info returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health Check Endpoint",
+        "description": "Returns operational health, uptime, and available financial tools.",
+        "responses": {
+          "200": {
+            "description": "Server is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "server": { "type": "string" },
+                    "version": { "type": "string" },
+                    "uptime": { "type": "number" },
+                    "standby": { "type": "boolean" },
+                    "tools": {
+                      "type": "array",
+                      "items": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "summary": "Streamable HTTP MCP Endpoint",
+        "description": "JSON-RPC 2.0 endpoint for Model Context Protocol interactions and tool execution.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MCP JSON-RPC response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      },
+      "get": {
+        "summary": "Stateless MCP GET (Method Not Allowed)",
+        "description": "Stateless Streamable HTTP server returns 405 Method Not Allowed.",
+        "responses": {
+          "405": {
+            "description": "Method Not Allowed"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Stateless MCP DELETE (Method Not Allowed)",
+        "description": "Stateless Streamable HTTP server returns 405 Method Not Allowed.",
+        "responses": {
+          "405": {
+            "description": "Method Not Allowed"
+          }
+        }
+      }
+    }
+  }
+}

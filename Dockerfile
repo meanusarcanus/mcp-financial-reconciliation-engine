@@ -18,15 +18,17 @@ WORKDIR /usr/src/app
 ENV NODE_ENV=production
 ENV PORT=8080
 ENV ACTOR_STANDBY_PORT=8080
-# Optimize V8 garbage collection aggressively for 256MB RAM container
-ENV NODE_OPTIONS="--max-old-space-size=200"
+# Optimize V8 garbage collection aggressively for 128MB RAM container
+ENV NODE_OPTIONS="--max-old-space-size=96"
 
 COPY package*.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 COPY --from=builder /usr/src/app/dist ./dist
 COPY .actor/ ./.actor/
+COPY openapi.json ./openapi.json
 
 EXPOSE 8080
 
 CMD ["node", "dist/main.js"]
+
