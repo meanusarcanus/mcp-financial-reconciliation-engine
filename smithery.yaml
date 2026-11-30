@@ -14,14 +14,15 @@ startCommand:
   command: "npx"
   args:
     - "-y"
-    - "mcp-clean-web-markdown"
+    - "mcp-financial-reconciliation-engine"
 
-remoteUrl: "https://meanusarcanus--mcp-clean-web-markdown.apify.actor/mcp"
+remoteUrl: "https://meanusarcanus--mcp-financial-reconciliation-engine.apify.actor/mcp"
 
 tools:
-  - name: "extract_clean_markdown"
-    description: "Fetches a public web page, documentation page, or article and converts its main content into clean, noise-free GitHub-Flavored Markdown with code blocks and tables preserved. Use whenever an AI agent needs to read a URL, documentation page, blog post, or reference article without raw HTML bloat or token overflow."
-  - name: "extract_structured_metadata"
-    description: "Extracts structured semantic metadata from a URL including JSON-LD / Schema.org objects, OpenGraph tags, Twitter cards, canonical URL, language, and heading outline (H1-H3). Use whenever inspecting page schema, verifying SEO/article metadata, or mapping documentation structure before full extraction."
-  - name: "extract_clean_links"
-    description: "Extracts and deduplicates clean, categorized outbound and internal navigation links (with anchor text) from a public web page while filtering out tracking parameters and boilerplate clutter. Use whenever discovering documentation subpages, sitemaps, or outbound references on a site."
+  - name: "reconcile_invoice_math"
+    description: "Deterministically audits invoice line items, quantities, unit prices, discounts, tax rates, and totals using arbitrary-precision Decimal arithmetic to detect penny discrepancies and OCR extraction errors. Use whenever an AI agent extracts, verifies, or validates an invoice, receipt, purchase order, or quote before posting to accounting or ERP systems."
+  - name: "match_statement_to_invoices"
+    description: "Reconciles bank statement transactions against open invoices or bills using exact decimal matching, date-window filtering, and bounded subset-sum matching (matching one lump-sum payment to multiple invoices). Use whenever automating accounts receivable/payable reconciliation, matching payments to open invoices, or auditing bank statement balances."
+  - name: "exact_financial_calculator"
+    description: "Executes arbitrary-precision financial and treasury calculations including IRR, XIRR (irregular cashflow dates), loan/lease amortization schedules, FX spread conversions, and exact pro-rata subscription billing splits with zero floating-point drift. Use whenever a finance or treasury agent needs exact monetary math, yield metrics, or payment schedules."
+
