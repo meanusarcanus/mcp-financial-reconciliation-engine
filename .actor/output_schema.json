@@ -1,10 +1,11 @@
 {
   "actorOutputSchemaVersion": 1,
-  "title": "Deterministic Technical Verification Output",
+  "title": "Clean Web-to-Markdown & Semantic Metadata Output",
   "properties": {
-    "results": {
+    "output": {
       "type": "string",
-      "title": "Verification Telemetry & Output",
+      "title": "Extraction Result (OUTPUT)",
+      "description": "Structured JSON output containing clean Markdown, structured metadata (JSON-LD, OpenGraph, outline), or clean navigation links.",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
     }
   }

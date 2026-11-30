@@ -10,5 +10,6 @@
   "dockerfile": "../Dockerfile",
   "usesStandbyMode": true,
   "webServerMcpPath": "/mcp",
-  "input": "./input_schema.json"
+  "input": "./input_schema.json",
+  "output": "./output_schema.json"
 }
