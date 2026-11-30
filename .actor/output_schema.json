@@ -1,12 +1,13 @@
 {
   "actorOutputSchemaVersion": 1,
-  "title": "Clean Web-to-Markdown & Semantic Metadata Output",
+  "title": "Arbitrary-Precision Financial Reconciliation & Audit Output",
   "properties": {
     "output": {
       "type": "string",
-      "title": "Extraction Result (OUTPUT)",
-      "description": "Structured JSON output containing clean Markdown, structured metadata (JSON-LD, OpenGraph, outline), or clean navigation links.",
+      "title": "Financial Audit & Calculation Output (OUTPUT)",
+      "description": "Structured JSON output containing exact Decimal invoice audit results, bank statement subset-sum matches, or financial schedule computations (IRR, XIRR, amortization, FX conversion, proration).",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
     }
   }
 }
+

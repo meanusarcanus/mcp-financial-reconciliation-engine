@@ -11,6 +11,7 @@
   "usesStandbyMode": true,
   "webServerMcpPath": "/mcp",
   "webServerSchema": "./openapi.json",
-  "input": "./input_schema.json"
+  "input": "./input_schema.json",
+  "output": "./output_schema.json"
 }
 
