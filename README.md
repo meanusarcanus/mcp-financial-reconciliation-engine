@@ -3,6 +3,7 @@
 
 [![Apify Actor](https://img.shields.io/badge/Apify-Standby%20Actor-orange.svg)](https://console.apify.com/actors/pJunmOdeoqwLlThy8)
 [![Model Context Protocol](https://img.shields.io/badge/MCP-Streamable%20HTTP-blue.svg)](https://modelcontextprotocol.io)
+[![Glama MCP server](https://glama.ai/mcp/servers/meanusarcanus/mcp-financial-reconciliation-engine/badges/score.svg)](https://glama.ai/mcp/servers/meanusarcanus/mcp-financial-reconciliation-engine)
 [![Pay-Per-Event](https://img.shields.io/badge/Apify-Pay--Per--Event-green.svg)](#transparent-pay-per-event-pricing--zero-charge-guarantee)
 [![Precision](https://img.shields.io/badge/Precision-Arbitrary%20Decimal%20(40%20digits)-brightgreen.svg)](#why-m2m-algorithmic-tool-routers-select-this-server)
 [![Warm Latency](https://img.shields.io/badge/Warm%20Latency-%3C20ms-brightgreen.svg)](#sub-20ms-standby-architecture)
